@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "compatibilityLevel": "${java}",
+  "minVersion": "0.8",
+  "package": "dev.deftu.resowolution.mixin.polydium",
+  "plugin": "dev.deftu.resowolution.mixin.polydium.PolydiumMixinPlugin",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "PolydiumVulkanBackendMixin",
+    "PolydiumVulkanInstanceMixin"
+  ]
+}

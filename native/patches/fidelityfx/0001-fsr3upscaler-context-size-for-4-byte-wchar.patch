@@ -1,0 +1,14 @@
+diff --git a/sdk/include/FidelityFX/host/ffx_fsr3upscaler.h b/sdk/include/FidelityFX/host/ffx_fsr3upscaler.h
+index 25cbef5..cf8db7e 100644
+--- a/sdk/include/FidelityFX/host/ffx_fsr3upscaler.h
++++ b/sdk/include/FidelityFX/host/ffx_fsr3upscaler.h
+@@ -55,7 +55,8 @@
+ /// The size of the context specified in 32bit values.
+ ///
+ /// @ingroup ffxFsr3Upscaler
+-#define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE)
++// The private context holds wchar_t names, which are twice as wide outside Windows.
++#define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE * sizeof(wchar_t) / 2)
+ 
+ #if defined(__cplusplus)
+ extern "C" {

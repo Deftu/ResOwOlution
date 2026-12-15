@@ -1,0 +1,37 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(constant_id = 0) const int OBJECT_MOTION_MODE = 0;
+
+const int OBJECT_MOTION_FLOAT = 1;
+const int OBJECT_MOTION_PACKED = 2;
+
+layout(set = 0, binding = 0) uniform sampler2D depthTexture;
+layout(set = 0, binding = 1) uniform sampler2D opaqueDepthTexture;
+layout(set = 0, binding = 2, r32f) uniform writeonly image2D reactiveMask;
+layout(set = 0, binding = 3) uniform sampler2D objectMotionTexture;
+
+bool objectReactive(ivec2 pixel) {
+    if (OBJECT_MOTION_MODE == OBJECT_MOTION_FLOAT) {
+        return texelFetch(objectMotionTexture, pixel, 0).b > 0.5;
+    }
+    if (OBJECT_MOTION_MODE == OBJECT_MOTION_PACKED) {
+        uint low = uint(round(clamp(texelFetch(objectMotionTexture, pixel, 0).a, 0.0, 1.0) * 255.0));
+        return (low & 1u) != 0u;
+    }
+    return false;
+}
+
+void main() {
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = textureSize(depthTexture, 0);
+    if (pixel.x >= size.x || pixel.y >= size.y) {
+        return;
+    }
+
+    float depth = texelFetch(depthTexture, pixel, 0).r;
+    float opaqueDepth = texelFetch(opaqueDepthTexture, pixel, 0).r;
+    bool reactive = depth != opaqueDepth || objectReactive(pixel);
+    imageStore(reactiveMask, pixel, vec4(reactive ? 1.0 : 0.0, 0.0, 0.0, 0.0));
+}

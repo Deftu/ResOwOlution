@@ -1,0 +1,47 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${mod_version}",
+    "name": "${mod_name}",
+    "description": "${mod_description}",
+    "authors": [
+        "Deftu"
+    ],
+    "contact": {
+        "homepage": "https://deftu.dev/",
+        "issues": "https://github.com/Deftu/ResOwOlution/issues",
+        "sources": "https://github.com/Deftu/ResOwOlution"
+    },
+    "license": "AGPL-3.0-or-later",
+    "icon": "assets/resowolution/logo.png",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            {
+                "adapter": "kotlin",
+                "value": "dev.deftu.resowolution.ResOwOlution"
+            }
+        ],
+        "minebench": [
+            {
+                "adapter": "kotlin",
+                "value": "dev.deftu.resowolution.bench.ResOwOlutionBenchmarks"
+            }
+        ]
+    },
+    "mixins": [
+        "resowolution.mixins.json",
+        "resowolution.iris.mixins.json",
+        "resowolution.cera.mixins.json",
+        "resowolution.polydium.mixins.json",
+        "resowolution.vulkanmod.mixins.json"
+    ],
+    "depends": {
+        "minecraft": "${minecraft_version_range}",
+        "fabricloader": ">=${loader_version}",
+        "java": ">=${java_version}",
+        "fabric-language-kotlin": "*",
+        "oneconfigv1": ">=${oneconfig_version}",
+        "polycompose": ">=${polycompose_version}"
+    }
+}

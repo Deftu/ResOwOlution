@@ -1,0 +1,60 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(constant_id = 0) const float SKY_DEPTH = 1.0;
+layout(constant_id = 1) const int OBJECT_MOTION_MODE = 0;
+
+const int OBJECT_MOTION_FLOAT = 1;
+const int OBJECT_MOTION_PACKED = 2;
+
+layout(set = 0, binding = 0) uniform sampler2D depthTexture;
+layout(set = 0, binding = 1, rg16f) uniform writeonly image2D motionImage;
+layout(set = 0, binding = 2) uniform sampler2D handDepthTexture;
+layout(set = 0, binding = 3) uniform sampler2D noHandDepthTexture;
+layout(set = 0, binding = 4) uniform sampler2D objectMotionTexture;
+
+layout(push_constant) uniform Reprojection {
+    mat4 reproject;
+    mat4 reprojectSky;
+} reprojection;
+
+// An x code of 0 marks a reactive pixel no object covers.
+bool decodePackedMotion(vec4 rgba, out vec2 motion) {
+    uvec4 bytes = uvec4(round(clamp(rgba, 0.0, 1.0) * 255.0));
+    if (bytes.r == 0u && bytes.g == 0u) {
+        return false;
+    }
+    vec2 encoded = vec2(bytes.r * 256u + bytes.g, bytes.b * 256u + bytes.a);
+    motion = (encoded / 65535.0 - 0.5) * 512.0;
+    return true;
+}
+
+void main() {
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = textureSize(depthTexture, 0);
+    if (pixel.x >= size.x || pixel.y >= size.y) {
+        return;
+    }
+
+    float depth = texelFetch(depthTexture, pixel, 0).r;
+    vec2 center = vec2(pixel) + 0.5;
+    mat4 transform = depth == SKY_DEPTH ? reprojection.reprojectSky : reprojection.reproject;
+    vec4 previous = transform * vec4(center, depth, 1.0);
+    vec2 motion = abs(previous.w) > 1e-8 ? center - previous.xy / previous.w : vec2(0.0);
+    if (OBJECT_MOTION_MODE == OBJECT_MOTION_FLOAT) {
+        vec4 object = texelFetch(objectMotionTexture, pixel, 0);
+        if (object.a > 0.0) {
+            motion = object.xy;
+        }
+    } else if (OBJECT_MOTION_MODE == OBJECT_MOTION_PACKED) {
+        vec2 decoded;
+        if (decodePackedMotion(texelFetch(objectMotionTexture, pixel, 0), decoded)) {
+            motion = decoded;
+        }
+    }
+    if (texelFetch(handDepthTexture, pixel, 0).r != texelFetch(noHandDepthTexture, pixel, 0).r) {
+        motion = vec2(0.0);
+    }
+    imageStore(motionImage, pixel, vec4(motion, 0.0, 0.0));
+}

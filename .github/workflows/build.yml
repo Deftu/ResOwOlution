@@ -1,0 +1,187 @@
+name: Build with Gradle
+
+on:
+  push:
+    branches: '*'
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE.md'
+      - '.gitignore'
+  pull_request:
+    branches: '*'
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE.md'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: "Native ${{ matrix.platform }}"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: "windows-latest"
+            platform: "windows-x64"
+          - os: "ubuntu-latest"
+            platform: "linux-x64"
+
+    env:
+      VULKAN_SDK_VERSION: "1.4.357.0"
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: 21
+
+      - name: Install Vulkan SDK
+        if: ${{ runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "vulkansdk.exe"
+          $root = "C:\VulkanSDK\$env:VULKAN_SDK_VERSION"
+          Invoke-WebRequest -Uri "https://sdk.lunarg.com/sdk/download/$env:VULKAN_SDK_VERSION/windows/vulkansdk-windows-X64-$env:VULKAN_SDK_VERSION.exe" -OutFile $installer
+          Start-Process -FilePath $installer -ArgumentList "--root", $root, "--accept-licenses", "--default-answer", "--confirm-command", "install" -Wait -NoNewWindow
+          if (-not (Test-Path "$root\Bin\glslc.exe")) { throw "glslc.exe is missing from the Vulkan SDK install" }
+          "VULKAN_SDK=$root" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "$root\Bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Install shader compilers
+        if: ${{ runner.os == 'Linux' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc glslang-tools
+
+      - name: Cache native SDKs
+        uses: actions/cache@v5
+        with:
+          path: native/build/sdk
+          key: native-sdk-${{ runner.os }}-${{ hashFiles('native/cmake/FetchSdks.cmake') }}
+
+      - name: Configure native library
+        run: |
+          cmake -S native -B native/build/release ${{ runner.os == 'Windows' && '-A x64' || '-DCMAKE_BUILD_TYPE=Release' }} -DRESOWOLUTION_STAGE_SDK_RUNTIMES=OFF
+
+      - name: Build native library
+        run: cmake --build native/build/release --config Release --parallel
+
+      - name: Check staged natives
+        run: |
+          case "${{ matrix.platform }}" in
+            windows-*) library="resowolution_native.dll" ;;
+            *) library="libresowolution_native.so" ;;
+          esac
+          test -f "native/build/release/natives/${{ matrix.platform }}/$library"
+          test -f "native/build/release/natives/${{ matrix.platform }}/index.txt"
+
+      - name: Upload natives
+        uses: actions/upload-artifact@v7
+        with:
+          name: natives-${{ matrix.platform }}
+          path: native/build/release/natives
+          if-no-files-found: error
+
+  build:
+    name: "Build ${{ matrix.version }}"
+    needs: native
+    runs-on: "ubuntu-latest"
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1.8.9", "1.21.1", "1.21.11", "26.1", "26.2", "26.3", "26.4"]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Download natives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: "natives-*"
+          path: native/build/release/natives
+          merge-multiple: true
+
+      - name: Check natives
+        run: |
+          test -f native/build/release/natives/windows-x64/resowolution_native.dll
+          test -f native/build/release/natives/linux-x64/libresowolution_native.so
+
+      - run: chmod +x ./gradlew
+      - name: Build Stonecutter version
+        run: |
+          ./gradlew ":${{ matrix.version }}:build"
+
+      - name: Resolve built mod jar
+        id: mod-jar
+        run: |
+          mapfile -t jars < <(find "versions/${{ matrix.version }}/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | sort)
+
+          if [ "${#jars[@]}" -ne 1 ]; then
+            printf 'Expected exactly one non-sources jar, found %s:\n' "${#jars[@]}"
+            printf '%s\n' "${jars[@]}"
+            exit 1
+          fi
+
+          echo "path=${jars[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Check natives in mod jar
+        run: |
+          entries="$(unzip -Z1 "${{ steps.mod-jar.outputs.path }}")"
+          grep -qx 'natives/windows-x64/resowolution_native.dll' <<< "$entries"
+          grep -qx 'natives/linux-x64/libresowolution_native.so' <<< "$entries"
+
+      - name: Upload built mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.mod-jar.outputs.path }}
+          archive: false
+
+  bundle:
+    name: "Bundle built jars"
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*.jar"
+          path: jars
+          merge-multiple: true
+
+      - name: Resolve bundle name
+        id: bundle
+        run: |
+          jars=(jars/*.jar)
+          name="$(basename "${jars[0]}")"
+          echo "name=${name%%+*}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload bundled mod jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: jars/*.jar

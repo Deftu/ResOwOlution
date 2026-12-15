@@ -1,0 +1,14 @@
+diff --git a/sdk/include/FidelityFX/host/ffx_fsr2.h b/sdk/include/FidelityFX/host/ffx_fsr2.h
+index dc15d17..303b5a4 100644
+--- a/sdk/include/FidelityFX/host/ffx_fsr2.h
++++ b/sdk/include/FidelityFX/host/ffx_fsr2.h
+@@ -55,7 +55,8 @@
+ /// The size of the context specified in 32bit values.
+ ///
+ /// @ingroup ffxFsr2
+-#define FFX_FSR2_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE)
++// The private context holds wchar_t names, which are twice as wide outside Windows.
++#define FFX_FSR2_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE * sizeof(wchar_t) / 2)
+ 
+ #if defined(__cplusplus)
+ extern "C" {

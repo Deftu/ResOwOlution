@@ -5,7 +5,7 @@ mod.version = "0.1.0-beta.1"
 mod.description = "Render the world below or above your screen resolution and scale it with DLSS, FSR, XeSS or our own TAA. Also adds precise GUI scaling."
 
 deps.fabric_loader = "0.19.3"
-deps.oneconfig = "1.11.0"
+deps.oneconfig = "1.12.1"
 deps.minebench_api = "0.1.0"
 
 loomx.loom_version = "1.19-SNAPSHOT"
@@ -59,4 +59,3 @@ deps.polycompose = "3.2.0"
 deps.iris = "1.12.3+26.4-fabric"
 mod.mc_compat = "~26.4"
 mod.mc_releases = ["26.4"]
-deps.oneconfig = "1.11.2"

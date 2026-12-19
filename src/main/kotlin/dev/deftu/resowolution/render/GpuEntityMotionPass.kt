@@ -81,13 +81,12 @@ internal object GpuEntityMotionPass {
     private var sceneColorView: GpuTextureView? = null
     private lateinit var std140: Std140Builder
 
-    internal fun available(): Boolean {
+    internal val available: Boolean
         //? if =1.21.11 {
-        /*return !VulkanModTargets.isLoaded
+        /*get() = !VulkanModTargets.isLoaded
         *///?} else {
-        return true
+        get() = true
         //?}
-    }
 
     internal fun isBuilt(variant: Int): Boolean = pipelines[variant] != null
 
@@ -95,19 +94,19 @@ internal object GpuEntityMotionPass {
         pipelines[variant] = pipeline(variant)
     }
 
-    internal fun outputTexture(): TextureHandle = texture!!
+    internal fun outputTexture(): TextureHandle = checkNotNull(texture)
 
     internal fun bindTarget(scaled: RenderTarget, variant: Int, preEntityDepth: OptionalTexture, referenceColor: OptionalTexture): Boolean {
         depthView = scaled.depthTextureView ?: return false
         if (variant and VARIANT_COLOR != 0) {
             sceneColorView = scaled.colorTextureView ?: return false
-            referenceView = view(referenceView, referenceColor!!)
+            referenceView = view(referenceView, checkNotNull(referenceColor))
         } else {
             sceneColorView = null
         }
         output(scaled.width, scaled.height)
         if (preEntityDepth != null && variant and VARIANT_MASK != 0) preEntityView = view(preEntityView, preEntityDepth) else closePreEntityView()
-        return isPipelineReady(pipelines[variant]!!)
+        return isPipelineReady(checkNotNull(pipelines[variant]))
     }
 
     internal fun uploadInfo(width: Int, height: Int, records: FloatArray, entities: Int, nameTags: Int, reactive: Int) {
@@ -120,13 +119,13 @@ internal object GpuEntityMotionPass {
     }
 
     internal fun draw(variant: Int) {
-        val buffer = info!!
-        val depth = depthView!!
+        val buffer = checkNotNull(info)
+        val depth = checkNotNull(depthView)
         val preEntity = preEntityView
         val sceneColor = sceneColorView
         val reference = referenceView
-        withHalfFloatPass(label, textureView!!) { pass ->
-            pass.bindPipeline(pipelines[variant]!!)
+        withHalfFloatPass(label, checkNotNull(textureView)) { pass ->
+            pass.bindPipeline(checkNotNull(pipelines[variant]))
             pass.enableScissor(scissorX(), scissorY(), scissorWidth(), scissorHeight())
             pass.bindSampler("DepthSampler", depth, FilterMode.NEAREST)
             if (preEntity != null) pass.bindSampler("PreEntityDepthSampler", preEntity, FilterMode.NEAREST)

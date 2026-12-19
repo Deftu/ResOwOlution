@@ -7,7 +7,7 @@ import dev.deftu.resowolution.render.CompareView
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 //?} else {
-/*import net.minecraft.client.gui.screen.Screen
+/*import net.minecraft.client.gui.screens.Screen
 *///?}
 
 //? if >=26.1 {
@@ -48,7 +48,7 @@ class CompareScreen : Screen(Component.translatable("resowolution.compare.title"
     }
     *///?} else {
     /*override fun render(mouseX: Int, mouseY: Int, tickDelta: Float) {
-        CompareOverlay.drawSnapshot(minecraft.textRenderer, width, height)
+        CompareOverlay.drawSnapshot(minecraft.font, width, height)
     }
     *///?}
 

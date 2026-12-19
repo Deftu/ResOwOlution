@@ -51,8 +51,11 @@ object PolyNametagCompat {
     @JvmStatic
     fun refresh() {
         val enabled = enabled ?: return
-        val shown = enabled.invokeExact() as Boolean && background!!.invokeExact() as Boolean
-        paddingXPixels = if (shown) paddingX!!.invokeExact() as Float else 0f
-        paddingYPixels = if (shown) paddingY!!.invokeExact() as Float else 0f
+        val background = background ?: return
+        val paddingX = paddingX ?: return
+        val paddingY = paddingY ?: return
+        val shown = enabled.invokeExact() as Boolean && background.invokeExact() as Boolean
+        paddingXPixels = if (shown) paddingX.invokeExact() as Float else 0f
+        paddingYPixels = if (shown) paddingY.invokeExact() as Float else 0f
     }
 }

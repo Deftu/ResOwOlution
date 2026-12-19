@@ -27,8 +27,7 @@ import net.minecraft.world.level.block.entity.TheEndPortalBlockEntity
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity
 import org.joml.Matrix4fc
 //?} else {
-/*import dev.deftu.resowolution.mixin.legacy.MinecraftTimerAccessor
-import dev.deftu.resowolution.temporal.EntityMotionFrame
+/*import dev.deftu.resowolution.temporal.EntityMotionFrame
 import net.minecraft.block.entity.BlockEntity
 import net.minecraft.block.entity.ChestBlockEntity
 import net.minecraft.block.entity.EnchantingTableBlockEntity
@@ -36,9 +35,9 @@ import net.minecraft.block.entity.EndPortalBlockEntity
 import net.minecraft.block.entity.EnderChestBlockEntity
 import net.minecraft.block.entity.MobSpawnerBlockEntity
 import net.minecraft.block.entity.MovingBlockEntity
-import net.minecraft.client.render.platform.GlStateManager
-import net.minecraft.entity.Entity
-import net.minecraft.entity.living.LivingEntity
+import com.mojang.blaze3d.platform.GlStateManager
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.LivingEntity
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 *///?}
@@ -75,6 +74,7 @@ object EntityMotion {
     private var previousCount = 0
     private var capturingText = false
     private val textPose = FloatArray(16)
+
     //? if >=1.21 {
     private var pendingTextPose: Matrix4fc? = null
     //?} else {
@@ -171,11 +171,11 @@ object EntityMotion {
         //? if >=1.21 {
         records.begin(position.x, position.y, position.z, deltaTicks)
         //?} else {
-        /*val timer = (minecraft as MinecraftTimerAccessor).`resowolution$timer`()
+        /*val timer = minecraft.timer
         records.begin(
-            camera.prevX + (camera.x - camera.prevX) * partialTick,
-            camera.prevY + (camera.y - camera.prevY) * partialTick,
-            camera.prevZ + (camera.z - camera.prevZ) * partialTick,
+            camera.xo + (camera.x - camera.xo) * partialTick,
+            camera.yo + (camera.y - camera.yo) * partialTick,
+            camera.zo + (camera.z - camera.zo) * partialTick,
             EntityMotionFrame.legacyDeltaTicks(minecraft.isPaused, timer.ticksThisFrame, partialTick, previousPartial),
         )
         *///?}
@@ -194,13 +194,13 @@ object EntityMotion {
         val width = entity.bbWidth
         val height = entity.bbHeight
         //?} else {
-        /*val yaw = if (entity is LivingEntity) entity.bodyYaw else entity.yaw
-        val yawOld = if (entity is LivingEntity) entity.lastBodyYaw else entity.lastYaw
-        // EntityRenderDispatcher snaps prevX to x for entities on their first tick right after this call.
-        val fresh = entity.ticks == 0
-        val oldX = if (fresh) entity.x else entity.prevX
-        val oldY = if (fresh) entity.y else entity.prevY
-        val oldZ = if (fresh) entity.z else entity.prevZ
+        /*val yaw = if (entity is LivingEntity) entity.bodyYaw else entity.yRot
+        val yawOld = if (entity is LivingEntity) entity.lastBodyYaw else entity.yRotO
+        // EntityRenderDispatcher snaps xo to x for entities on their first tick right after this call.
+        val fresh = entity.tickCount == 0
+        val oldX = if (fresh) entity.x else entity.xo
+        val oldY = if (fresh) entity.y else entity.yo
+        val oldZ = if (fresh) entity.z else entity.zo
         val width = entity.width
         val height = entity.height
         *///?}
@@ -236,15 +236,20 @@ object EntityMotion {
         val height = when {
             //? if >=1.21 {
             blockEntity is LidBlockEntity -> if (blockEntity.getOpenNess(0f) != blockEntity.getOpenNess(1f)) LID_HEIGHT else 0f
+
             blockEntity is ShulkerBoxBlockEntity -> if (blockEntity.getProgress(0f) != blockEntity.getProgress(1f)) LID_HEIGHT else 0f
+
             blockEntity is BellBlockEntity -> if (blockEntity.shaking) 1f else 0f
+
             //?} else {
             /*blockEntity is ChestBlockEntity -> if (blockEntity.animationProgress != blockEntity.lastAnimationProgress) LID_HEIGHT else 0f
             blockEntity is EnderChestBlockEntity -> if (blockEntity.animationProgress != blockEntity.lastAnimationProgress) LID_HEIGHT else 0f
             *///?}
             blockEntity is EnchantingTableBlockEntity -> BOOK_HEIGHT
+
             //? if >=1.21 {
             blockEntity is ConduitBlockEntity || blockEntity is SpawnerBlockEntity || blockEntity is TheEndPortalBlockEntity -> 1f
+
             //?} else {
             /*blockEntity is MobSpawnerBlockEntity || blockEntity is EndPortalBlockEntity -> 1f
             *///?}
@@ -308,7 +313,10 @@ object EntityMotion {
     private fun recordText(left: Float, top: Float, right: Float, bottom: Float) {
         records.recordText(
             textPose,
-            left, top, right, bottom,
+            left,
+            top,
+            right,
+            bottom,
             TEXT_MARGIN + PolyNametagCompat.paddingXPixels,
             TEXT_MARGIN + PolyNametagCompat.paddingYPixels,
             TemporalFrame.view,

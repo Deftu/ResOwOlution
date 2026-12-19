@@ -1,7 +1,5 @@
 package dev.deftu.resowolution.mixin.temporal;
 
-import org.spongepowered.asm.mixin.Mixin;
-
 //? if >=1.21.11 {
 import dev.deftu.resowolution.render.EntityMotion;
 import net.minecraft.client.Camera;
@@ -9,27 +7,19 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SingleQuadParticle;
 import org.joml.Quaternionf;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-//?} else {
-/*import net.minecraft.client.Minecraft;
-*///?}
 
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
-//?} else if >=1.21.11 {
+//?} else {
 /*import net.minecraft.client.renderer.state.QuadParticleRenderState;
 *///?}
 
-//? if >=1.21.11 {
 @Mixin(SingleQuadParticle.class)
 public abstract class ParticleMotionCaptureMixin extends Particle {
-//?} else {
-/*@Mixin(Minecraft.class)
-public abstract class ParticleMotionCaptureMixin {
-*///?}
-//? if >=1.21.11 {
     protected ParticleMotionCaptureMixin(ClientLevel level, double x, double y, double z) {
         super(level, x, y, z);
     }
@@ -53,5 +43,5 @@ public abstract class ParticleMotionCaptureMixin {
 
         return rotation;
     }
-//?}
 }
+//?}

@@ -12,8 +12,8 @@ import net.minecraft.client.Minecraft
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
 /*import dev.deftu.resowolution.temporal.TaauMath
-import net.minecraft.client.render.pipeline.RenderTarget
-import net.minecraft.client.render.platform.GlStateManager
+import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.blaze3d.platform.GlStateManager
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 *///?}
@@ -64,6 +64,8 @@ object TaauUpscaler {
         else -> UpscalerMode.TAAU.displayName
     }
 
+    // displayName returns the same instance until the language changes.
+    @Suppress("AvoidReferentialEquality")
     private fun nativeAaName(): String {
         val name = UpscalerMode.TAAU.displayName
         if (name !== nativeAaSource) {
@@ -105,9 +107,9 @@ object TaauUpscaler {
         val dimension = level?.dimension()
         val camera = minecraft.cameraEntity?.position()
         //?} else {
-        /*val level = minecraft.world
+        /*val level = minecraft.level
         val dimension = level?.dimension?.id
-        val camera = minecraft.camera
+        val camera = minecraft.cameraEntity
         *///?}
         session.begin(
             renderWidth,
@@ -250,16 +252,16 @@ object TaauUpscaler {
     @JvmStatic
     fun captureCamera(tickDelta: Float, far: Float) {
         if (!isActive) return
-        val camera = Minecraft.getInstance().camera ?: return
+        val camera = Minecraft.getInstance().cameraEntity ?: return
         readMatrix(GL11.GL_PROJECTION_MATRIX, projection)
         readMatrix(GL11.GL_MODELVIEW_MATRIX, modelView)
         TaauMath.removeJitter(projection, session.jitterNdcX, session.jitterNdcY)
         TemporalFrame.record(
             projection,
             modelView,
-            camera.prevX + (camera.x - camera.prevX) * tickDelta,
-            camera.prevY + (camera.y - camera.prevY) * tickDelta,
-            camera.prevZ + (camera.z - camera.prevZ) * tickDelta,
+            camera.xo + (camera.x - camera.xo) * tickDelta,
+            camera.yo + (camera.y - camera.yo) * tickDelta,
+            camera.zo + (camera.z - camera.zo) * tickDelta,
             NEAR,
             far,
         )

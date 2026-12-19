@@ -4,11 +4,10 @@ import dev.deftu.resowolution.ResOwOlution
 import dev.deftu.resowolution.temporal.EntityMotionFrame
 
 internal class TaauVariantCache<T : Any> {
-    private val entries = arrayOfNulls<Any>(EntityMotionFrame.TAAU_VARIANTS)
+    private val entries = MutableList<T?>(EntityMotionFrame.TAAU_VARIANTS) { null }
     private val failed = BooleanArray(EntityMotionFrame.TAAU_VARIANTS)
 
-    @Suppress("UNCHECKED_CAST")
-    fun cached(variant: Int): T? = entries[variant] as T?
+    fun cached(variant: Int): T? = entries[variant]
 
     fun hasFailed(variant: Int): Boolean = failed[variant]
 
@@ -26,11 +25,10 @@ internal class TaauVariantCache<T : Any> {
         failed.fill(false)
     }
 
-    @Suppress("UNCHECKED_CAST")
     fun release(each: (T) -> Unit) {
         for (i in entries.indices) {
             val entry = entries[i]
-            if (entry != null) each(entry as T)
+            if (entry != null) each(entry)
             entries[i] = null
         }
 

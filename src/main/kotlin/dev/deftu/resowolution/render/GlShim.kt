@@ -11,13 +11,13 @@ import org.lwjgl.opengl.GL30
 
 //? if >=1.21 {
 import com.mojang.blaze3d.platform.GlStateManager
-import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.world.inventory.InventoryMenu
 import org.lwjgl.opengl.GL14
 //?} else {
 /^import java.nio.ByteBuffer
 import net.minecraft.client.render.texture.TextureAtlas
 import net.minecraft.client.render.platform.GLX
-import net.minecraft.client.render.platform.GlStateManager
+import com.mojang.blaze3d.platform.GlStateManager
 import org.lwjgl.opengl.GL12
 import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GLContext
@@ -136,7 +136,7 @@ void main() {
 
     fun bindTexture(texture: Int) = GlStateManager._bindTexture(texture)
 
-    fun blockAtlasTexture(): Int = Minecraft.getInstance().textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).id
+    fun blockAtlasTexture(): Int = Minecraft.getInstance().textureManager.getTexture(InventoryMenu.BLOCK_ATLAS).id
 
     fun genTexture(): Int = GlStateManager._genTexture()
 
@@ -200,7 +200,7 @@ void main() {
 
     fun bindTexture(texture: Int) = GlStateManager.bindTexture(texture)
 
-    fun blockAtlasTexture(): Int = Minecraft.getInstance().textureManager.get(TextureAtlas.BLOCKS_LOCATION)?.glId ?: 0
+    fun blockAtlasTexture(): Int = Minecraft.getInstance().textureManager.getTexture(TextureAtlas.BLOCKS_LOCATION)?.glId ?: 0
 
     fun genTexture(): Int = GlStateManager.genTextures()
 

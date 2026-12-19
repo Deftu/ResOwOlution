@@ -1,5 +1,6 @@
 package dev.deftu.resowolution.mixin.gui;
 
+//? if >=1.21.11 || <1.21 {
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=1.21 {
@@ -8,7 +9,6 @@ import com.mojang.blaze3d.platform.Window;
 /*import net.minecraft.client.render.Window;
 *///?}
 
-//? if >=1.21.11 || <1.21 {
 import dev.deftu.resowolution.gui.PreciseGuiScale;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
 
 //? if <1.21 {
 /*import org.spongepowered.asm.mixin.Final;
@@ -26,9 +25,13 @@ import org.spongepowered.asm.mixin.Mutable;
 @Mixin(Window.class)
 public class WindowMixin {
     //? if >=1.21.11 {
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int guiScaledWidth;
 
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int guiScaledHeight;
 
@@ -66,23 +69,33 @@ public class WindowMixin {
         Minecraft minecraft = Minecraft.getInstance();
         return ((Window) (Object) this).calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
     }
-    //?} else if <1.21 {
-    /*@Shadow
+    //?} else {
+    /*// Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
+    @Shadow
     @Final
     @Mutable
     private double scaledWidth;
 
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     @Final
     @Mutable
     private double scaledHeight;
 
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int width;
 
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int height;
 
+    // Only written here; the window itself reads it.
+    @SuppressWarnings("UnusedVariable")
     @Shadow
     private int scale;
 
@@ -92,7 +105,6 @@ public class WindowMixin {
     }
     *///?}
 
-    //? if >=1.21.11 || <1.21 {
     @Unique
     private void resowolution$applyPreciseScale(int windowWidth, int windowHeight) {
         //? if <1.21 {
@@ -112,5 +124,5 @@ public class WindowMixin {
         height = guiHeight;
         *///?}
     }
-    //?}
 }
+//?}

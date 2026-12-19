@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiGraphics;
 *///?} else {
 /*import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GameGui;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.render.Window;
 *///?}
 
@@ -28,7 +28,7 @@ import net.minecraft.client.render.Window;
 //?} else if >=1.21 {
 /*@Mixin(Gui.class)
 *///?} else {
-/*@Mixin(GameGui.class)
+/*@Mixin(Gui.class)
 *///?}
 public class CompareHudMixin {
     //? if >=26.4 {
@@ -41,12 +41,12 @@ public class CompareHudMixin {
     /*@Inject(method = "render(F)V", at = @At("TAIL"))
     *///?}
     private void resowolution$drawCompareLabels(
-        CallbackInfo ci
-        //? if >=26.1 {
-        , @Local(argsOnly = true) GuiGraphicsExtractor graphics
-        //?} else if >=1.21 {
-        /*, @Local(argsOnly = true) GuiGraphics graphics
-        *///?}
+            CallbackInfo ci
+            //? if >=26.1 {
+            , @Local(argsOnly = true) GuiGraphicsExtractor graphics
+            //?} else if >=1.21 {
+            /*, @Local(argsOnly = true) GuiGraphics graphics
+            *///?}
     ) {
         if (!CompareView.getOverlayVisible()) return;
         //? if >=1.21 {
@@ -54,7 +54,7 @@ public class CompareHudMixin {
         //?} else {
         /*// render(F) has no Window local at TAIL; this only allocates while the compare view is open.
         Window window = new Window(Minecraft.getInstance());
-        CompareOverlay.drawHud(Minecraft.getInstance().textRenderer, window.getWidth(), window.getHeight());
+        CompareOverlay.drawHud(Minecraft.getInstance().font, window.getWidth(), window.getHeight());
         *///?}
     }
 }

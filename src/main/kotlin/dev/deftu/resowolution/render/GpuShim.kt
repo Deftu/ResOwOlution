@@ -56,18 +56,15 @@ import java.util.OptionalInt
 /*import com.mojang.blaze3d.platform.DepthTestFunction
 *///?}
 
-import dev.deftu.resowolution.mixin.mipbias.GlSamplerAccessor
 import org.lwjgl.opengl.GL14C
 import org.lwjgl.opengl.GL33C
 
 //? if >=26.3 {
 import com.mojang.renderpearl.api.textures.GpuSampler
-import com.mojang.renderpearl.backend.vulkan.VulkanDevice
-//?} else if >=26.2 {
-/*import com.mojang.blaze3d.textures.GpuSampler
-import com.mojang.blaze3d.vulkan.VulkanDevice
-*///?} else {
-/*import com.mojang.blaze3d.textures.GpuSampler
+import com.mojang.renderpearl.backend.opengl.GlSampler
+//?} else {
+/*import com.mojang.blaze3d.opengl.GlSampler
+import com.mojang.blaze3d.textures.GpuSampler
 *///?}
 
 //? if <26.2 {
@@ -85,7 +82,7 @@ import org.lwjgl.opengl.GL30C
 *///?}
 
 //? if >=26.2 {
-import dev.deftu.resowolution.mixin.vulkan.GpuDeviceAccessor
+import dev.deftu.resowolution.temporal.VanillaVulkan
 import org.lwjgl.system.MemoryStack
 import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties
@@ -103,21 +100,21 @@ private val dualColorLayout = RenderPassLayout.simple("${ResOwOlution.NAME} dual
 *///?}
 
 //? if >=26.2 {
-internal fun dualOutputAvailable(): Boolean = true
-
-internal fun dualOutputWorks(variant: Int, pipeline: RenderPipeline): Boolean = true
+internal val dualOutputAvailable: Boolean
+    get() = true
 //?} else {
 /*// Render passes here take one color target, so the screen is attached as a second one by hand.
 private var glDualOutputBroken = false
 private val glDualOutputVerified = BooleanArray(EntityMotionFrame.TAAU_VARIANTS)
 private val bothColorBuffers = intArrayOf(GL30C.GL_COLOR_ATTACHMENT0, GL30C.GL_COLOR_ATTACHMENT1)
 
-internal fun dualOutputAvailable(): Boolean {
-    //? if =1.21.11 {
-    /^if (VulkanModTargets.isLoaded) return false
-    ^///?}
-    return !glDualOutputBroken && !VulkanAccess.isVulkan
-}
+internal val dualOutputAvailable: Boolean
+    get() {
+        //? if =1.21.11 {
+        /^if (VulkanModTargets.isLoaded) return false
+        ^///?}
+        return !glDualOutputBroken && !VulkanAccess.isVulkan
+    }
 
 // The legacy shaders declare outputs without locations, so the linker places them.
 internal fun dualOutputWorks(variant: Int, pipeline: RenderPipeline): Boolean {
@@ -291,8 +288,8 @@ internal fun RenderPass.drawTriangle() {
 
 internal fun applyGlSamplerLodBias(sampler: GpuSampler, bias: Float) {
     if (VulkanAccess.isVulkan) return
-    val accessor = sampler as? GlSamplerAccessor ?: return
-    GL33C.glSamplerParameterf(accessor.`resowolution$id`(), GL14C.GL_TEXTURE_LOD_BIAS, bias)
+    val glSampler = sampler as? GlSampler ?: return
+    GL33C.glSamplerParameterf(glSampler.id, GL14C.GL_TEXTURE_LOD_BIAS, bias)
 }
 
 private var vulkanMaxLodBias = Float.NaN
@@ -301,7 +298,7 @@ private var vulkanMaxLodBias = Float.NaN
 internal fun clampSamplerLodBias(bias: Float): Float {
     //? if >=26.2 {
     if (vulkanMaxLodBias.isNaN()) {
-        val device = (RenderSystem.tryGetDevice() as? GpuDeviceAccessor)?.`resowolution$backend`() as? VulkanDevice ?: return bias
+        val device = VanillaVulkan.device() ?: return bias
         MemoryStack.stackPush().use { stack ->
             val properties = VkPhysicalDeviceProperties.malloc(stack)
             VK10.vkGetPhysicalDeviceProperties(device.vkDevice().physicalDevice, properties)

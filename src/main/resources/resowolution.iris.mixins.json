@@ -3,13 +3,7 @@
   "compatibilityLevel": "${java}",
   "minVersion": "0.8",
   "package": "dev.deftu.resowolution.mixin.iris",
-  "plugin": "dev.deftu.resowolution.mixin.iris.IrisMixinPlugin",
   "injectors": {
     "defaultRequire": 1
-  },
-  "client": [
-    "IrisConfigFileMixin",
-    "IrisRenderingPipelineAccessor",
-    "ShaderPackOptionsMixin"
-  ]
+  }
 }

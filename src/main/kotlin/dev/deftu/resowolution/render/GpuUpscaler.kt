@@ -149,7 +149,7 @@ object GpuUpscaler {
         referenceColor: OptionalTexture = NO_TEXTURE,
     ): Boolean {
         screenWritten = false
-        var screenView = if (screen != null && dualOutputAvailable()) screen.colorTextureView else null
+        var screenView = if (screen != null && dualOutputAvailable) screen.colorTextureView else null
         val colorReactive = referenceColor != NO_TEXTURE
         val pipeline = taauPipelines.select(handMask != null, reactive != null, objectMotion != null, objectMotion?.packed == true, fastHistory, screenView != null, colorReactive)
         if (taauPipelines.fellBack) screenView = null
@@ -205,7 +205,9 @@ object GpuUpscaler {
         override fun build(handMask: Boolean, reactive: Boolean, objectMotion: Boolean, packed: Boolean, fastHistory: Boolean, dual: Boolean, colorReactive: Boolean): RenderPipeline =
             buildTaau(handMask, reactive, objectMotion, packed, fastHistory, dual, colorReactive)
 
-        override fun usable(variant: Int, value: RenderPipeline): Boolean = dualOutputWorks(variant, value)
+        //? if <26.2 {
+        /*override fun usable(variant: Int, value: RenderPipeline): Boolean = dualOutputWorks(variant, value)
+        *///?}
     }
 
     private fun drawTaauPass(

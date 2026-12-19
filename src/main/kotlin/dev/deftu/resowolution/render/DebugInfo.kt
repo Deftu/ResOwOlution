@@ -105,6 +105,8 @@ object DebugInfo {
         return lines
     }
 
+    // Holds every input of one rendered set of lines.
+    @Suppress("LongParameterList")
     private class Cached(
         private val scale: Float,
         private val outputWidth: Int,
@@ -122,6 +124,8 @@ object DebugInfo {
         private val language: Any?,
         val lines: List<String>,
     ) {
+        // Identity is enough for the cached strings and the language, and it skips comparing their contents every frame.
+        @Suppress("LongParameterList", "AvoidReferentialEquality")
         fun matches(
             scale: Float,
             outputWidth: Int,

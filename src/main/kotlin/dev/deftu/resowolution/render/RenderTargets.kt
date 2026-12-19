@@ -9,7 +9,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.systems.RenderSystem
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 *///?}
@@ -92,10 +92,8 @@ object RenderTargets {
     fun mainRenderTarget(): RenderTarget {
         //? if >=26.2 {
         return Minecraft.getInstance().gameRenderer.mainRenderTarget()
-        //?} else if >=1.21 {
+        //?} else {
         /*return Minecraft.getInstance().mainRenderTarget
-        *///?} else {
-        /*return Minecraft.getInstance().renderTarget
         *///?}
     }
 
@@ -122,14 +120,13 @@ object RenderTargets {
         *///?}
     }
 
-    fun canScale(): Boolean {
+    val canScale: Boolean
         //? if >=1.21 {
-        return true
+        get() = true
         //?} else {
         /*// The fboEnable option turns framebuffers off without touching usePostProcess.
-        return GLX.usePostProcess && GLX.useFbo()
+        get() = GLX.usePostProcess && GLX.useFbo()
         *///?}
-    }
 
     fun resizeWorldTargets() {
         IrisCompat.onScaleChanged()
@@ -140,16 +137,15 @@ object RenderTargets {
     }
 
     fun worldTargetsStale(scaledWidth: Int, scaledHeight: Int): Boolean {
-        val target = scaledLevelTarget() ?: return false
+        val target = scaledLevelTarget ?: return false
         return target.width != scaledWidth || target.height != scaledHeight
     }
 
     // A resource reload recreates the 1.21.1 translucency target at window size, so it has to be checked.
-    private fun scaledLevelTarget(): RenderTarget? {
+    private val scaledLevelTarget: RenderTarget?
         //? if =1.21.1 {
-        /*return Minecraft.getInstance().levelRenderer.translucentTarget
+        /*get() = Minecraft.getInstance().levelRenderer.translucentTarget
         *///?} else {
-        return null
+        get() = null
         //?}
-    }
 }

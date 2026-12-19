@@ -1,0 +1,23 @@
+classTweaker v1 official
+
+#? if >=26.3 {
+accessible class com/mojang/renderpearl/backend/opengl/GlSampler
+accessible field com/mojang/renderpearl/backend/opengl/GlSampler id I
+accessible field com/mojang/renderpearl/frontend/FrontendGpuDevice backend Lcom/mojang/renderpearl/backend/api/GpuDeviceBackend;
+accessible field com/mojang/renderpearl/frontend/FrontendRenderPass isClosed Z
+#?} else if >=1.21.11 {
+#accessible field com/mojang/blaze3d/opengl/GlSampler id I
+#?}
+#? if >=26.2 <26.3 {
+#accessible field com/mojang/blaze3d/systems/GpuDevice backend Lcom/mojang/blaze3d/systems/GpuDeviceBackend;
+#?}
+#? if >=1.21.11 {
+accessible class net/minecraft/client/gui/Font$PreparedTextBuilder
+accessible field net/minecraft/client/gui/Font$PreparedTextBuilder left F
+accessible field net/minecraft/client/gui/Font$PreparedTextBuilder top F
+accessible field net/minecraft/client/gui/Font$PreparedTextBuilder right F
+accessible field net/minecraft/client/gui/Font$PreparedTextBuilder bottom F
+#?}
+#? if <1.21 {
+#accessible field net/minecraft/client/Minecraft timer Lnet/minecraft/client/Timer;
+#?}

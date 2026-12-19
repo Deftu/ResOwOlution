@@ -1,8 +1,5 @@
 package dev.deftu.resowolution.mixin.vulkanmod;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-
 //? if =1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -11,14 +8,14 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import dev.deftu.resowolution.temporal.vulkanmod.VulkanModTargets;
 import dev.deftu.resowolution.temporal.vulkanmod.VulkanModVulkan;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-*///?}
 
 @Pseudo
 @Mixin(targets = "net.vulkanmod.vulkan.pass.DefaultMainPass", remap = false)
 public class VulkanModMainPassMixin {
-    //? if =1.21.11 {
-    /*@ModifyReturnValue(method = "getColorAttachment", at = @At("RETURN"), remap = false)
+    @ModifyReturnValue(method = "getColorAttachment", at = @At("RETURN"), remap = false)
     private GpuTexture resowolution$worldColor(GpuTexture original) {
         return VulkanModTargets.color(original);
     }
@@ -39,5 +36,5 @@ public class VulkanModMainPassMixin {
             original.call();
         }
     }
-    *///?}
 }
+*///?}

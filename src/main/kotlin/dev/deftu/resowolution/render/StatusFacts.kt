@@ -3,6 +3,8 @@ package dev.deftu.resowolution.render
 import dev.deftu.resowolution.temporal.TemporalStatus
 import dev.deftu.resowolution.temporal.UpscalerMode
 
+// A plain value holder, always built with named arguments.
+@Suppress("LongParameterList")
 class StatusFacts(
     val enabled: Boolean,
     val inWorld: Boolean,

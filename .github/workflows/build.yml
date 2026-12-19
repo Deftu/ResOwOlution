@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 concurrency:
   group: ${{ github.head_ref || github.ref }}
@@ -97,17 +98,14 @@ jobs:
           path: native/build/release/natives
           if-no-files-found: error
 
-  build:
-    name: "Build ${{ matrix.version }}"
-    needs: native
+  source:
+    name: "Source checks"
     runs-on: "ubuntu-latest"
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ["1.8.9", "1.21.1", "1.21.11", "26.1", "26.2", "26.3", "26.4"]
 
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v5
         with:
@@ -117,6 +115,37 @@ jobs:
             25
 
       - uses: gradle/actions/setup-gradle@v5
+
+      - run: chmod +x ./gradlew
+
+      - name: Register problem matcher
+        run: ./gradlew writeProblemMatcher --console=plain
+
+      - name: Source checks
+        run: ./gradlew --continue polyCheckSource
+
+      - name: Upload SARIF
+        if: always() && hashFiles('build/polyfrost/polyfrost.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: build/polyfrost/polyfrost.sarif
+          category: polyfrost-source
+
+  build:
+    name: "Build ${{ matrix.node }}"
+    needs: native
+    runs-on: "ubuntu-latest"
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["1.8.9-ornithe", "1.21.1-fabric", "1.21.11-fabric", "26.1-fabric", "26.2-fabric", "26.3-fabric", "26.4-fabric"]
+
+    env:
+      NODE: ${{ matrix.node }}
+
+    steps:
+      - uses: actions/checkout@v6
 
       - name: Download natives
         uses: actions/download-artifact@v8
@@ -130,15 +159,27 @@ jobs:
           test -f native/build/release/natives/windows-x64/resowolution_native.dll
           test -f native/build/release/natives/linux-x64/libresowolution_native.so
 
+      - uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: |
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v5
+
       - run: chmod +x ./gradlew
-      - name: Build Stonecutter version
-        run: |
-          ./gradlew ":${{ matrix.version }}:build"
+
+      - name: Register problem matcher
+        run: ./gradlew writeProblemMatcher --console=plain
+
+      - name: Check and build
+        run: ./gradlew --continue ":$NODE:polyCheckNode" ":$NODE:build"
 
       - name: Resolve built mod jar
         id: mod-jar
         run: |
-          mapfile -t jars < <(find "versions/${{ matrix.version }}/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | sort)
+          mapfile -t jars < <(find "versions/${{ matrix.node }}/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | sort)
 
           if [ "${#jars[@]}" -ne 1 ]; then
             printf 'Expected exactly one non-sources jar, found %s:\n' "${#jars[@]}"
@@ -159,6 +200,35 @@ jobs:
         with:
           path: ${{ steps.mod-jar.outputs.path }}
           archive: false
+
+      - name: Install xvfb and EGL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libegl-mesa0
+
+      - name: Production smoke test
+        run: ./gradlew ":$NODE:prodSmokeTest"
+        env:
+          # Pylon (1.8.9) fails to set vsync under xvfb unless SDL uses EGL
+          SDL_VIDEO_FORCE_EGL: "1"
+
+      - name: Upload smoke test logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-logs-${{ matrix.node }}
+          path: |
+            versions/${{ matrix.node }}/build/polyfrost/prodSmokeTest/run/logs/
+            versions/${{ matrix.node }}/build/polyfrost/prodSmokeTest/run/crash-reports/
+          if-no-files-found: ignore
+
+      - name: Upload SARIF
+        if: always() && hashFiles('build/polyfrost/polyfrost.sarif') != ''
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: build/polyfrost/polyfrost.sarif
+          category: polyfrost-${{ matrix.node }}
 
   bundle:
     name: "Bundle built jars"

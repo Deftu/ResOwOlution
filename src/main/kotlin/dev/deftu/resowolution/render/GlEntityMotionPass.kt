@@ -23,7 +23,7 @@ import org.lwjgl.opengl.GL30
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.platform.GlStateManager
 //?} else {
-/^import net.minecraft.client.render.pipeline.RenderTarget
+/^import com.mojang.blaze3d.pipeline.RenderTarget
 ^///?}
 
 internal object GlEntityMotionPass {
@@ -54,13 +54,12 @@ internal object GlEntityMotionPass {
     private var textureHeight = 0
     private var unsupported = false
 
-    internal fun available(): Boolean {
+    internal val available: Boolean
         //? if >=1.21 {
-        return !unsupported
+        get() = !unsupported
         //?} else {
-        /^return !unsupported && GlUpscaler.sceneDepthTexture != 0
+        /^get() = !unsupported && GlUpscaler.sceneDepthTexture != 0
         ^///?}
-    }
 
     internal fun isBuilt(variant: Int): Boolean = programs[variant] != 0
 

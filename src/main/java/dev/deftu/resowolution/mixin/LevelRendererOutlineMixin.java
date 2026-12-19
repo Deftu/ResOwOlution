@@ -1,5 +1,6 @@
 package dev.deftu.resowolution.mixin;
 
+//? if >=1.21 {
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=1.21.11 {
@@ -9,7 +10,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-//?} else if =1.21.1 {
+//?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
@@ -21,8 +22,6 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-*///?} else {
-/*import net.minecraft.client.Minecraft;
 *///?}
 
 //? if >=26.3 {
@@ -41,11 +40,7 @@ import org.spongepowered.asm.mixin.Final;
 /*import org.jetbrains.annotations.Nullable;
 *///?}
 
-//? if >=1.21 {
 @Mixin(LevelRenderer.class)
-//?} else {
-/*@Mixin(Minecraft.class)
-*///?}
 public class LevelRendererOutlineMixin {
     //? if >=26.3 {
     @Shadow
@@ -108,6 +103,8 @@ public class LevelRendererOutlineMixin {
     @Nullable
     private PostChain entityEffect;
 
+    // The outline chain itself draws to the full-size window target.
+    @SuppressWarnings("ReferenceEquality")
     @WrapOperation(method = "resize", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/PostChain;resize(II)V"))
     private void resowolution$keepOutlineChainFullSize(PostChain chain, int width, int height, Operation<Void> original) {
         if (chain == entityEffect) {
@@ -125,3 +122,4 @@ public class LevelRendererOutlineMixin {
     }
     *///?}
 }
+//?}

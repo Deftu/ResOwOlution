@@ -3,7 +3,7 @@ package dev.deftu.resowolution.render
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 internal class ScratchTarget {

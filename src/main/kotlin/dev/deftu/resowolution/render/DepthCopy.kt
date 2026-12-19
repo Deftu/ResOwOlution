@@ -3,7 +3,7 @@ package dev.deftu.resowolution.render
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 //? if <1.21.11 {
@@ -41,7 +41,7 @@ internal class DepthCopy(private val label: String) {
 
     /** Only valid after [copy] returned true. */
     val copiedTexture: TextureHandle
-        get() = store!!.handle
+        get() = checkNotNull(store).handle
 
     fun canCopy(source: RenderTarget): Boolean = depthSource(source) != null
 

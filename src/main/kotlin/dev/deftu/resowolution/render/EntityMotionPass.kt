@@ -3,7 +3,7 @@ package dev.deftu.resowolution.render
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 import dev.deftu.resowolution.ResOwOlution
 import dev.deftu.resowolution.temporal.EntityMotionMath
@@ -56,7 +56,7 @@ object EntityMotionPass {
         val referenceColor = if (colorReactive) OpaqueDepth.referenceColor else NO_TEXTURE
         if ((entities + nameTags + reactive <= 0 && referenceColor == NO_TEXTURE) || !TemporalFrame.recorded) return null
         if (maskMode && preEntityDepth == NO_TEXTURE) return null
-        if (!EntityMotionBackend.available()) return null
+        if (!EntityMotionBackend.available) return null
         val width = scaled.width
         val height = scaled.height
         if (referenceColor != NO_TEXTURE ||

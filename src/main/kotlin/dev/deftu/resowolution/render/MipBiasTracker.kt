@@ -11,7 +11,7 @@ internal class MipBiasTracker {
         if (scale == this.scale && path == this.path) return false
         this.scale = scale
         this.path = path
-        val next = MipBias.mipBias(scale, path)
+        val next = MipBias.biasFor(scale, path)
         if (next == bias) return false
         bias = next
         return true

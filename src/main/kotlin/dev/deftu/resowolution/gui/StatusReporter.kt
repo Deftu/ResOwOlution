@@ -63,6 +63,8 @@ object StatusReporter {
         eventHandler { _: TickEvent.End -> tick() }
     }
 
+    // Every input is compared on its own, so an unchanged tick allocates nothing.
+    @Suppress("ComplexCondition")
     private fun tick() {
         val config = ResOwOlutionConfig.snapshot
         val inWorld = inWorld()
@@ -74,13 +76,13 @@ object StatusReporter {
         }
 
         val taaStalled = taaIdleTicks >= ScalingStatus.TAA_STALL_TICKS
-        val canScale = RenderTargets.canScale()
+        val canScale = RenderTargets.canScale
         val scale = WorldScaler.scale
         val main = RenderTargets.mainRenderTarget()
         val width = main.width
         val height = main.height
         val temporal = TemporalUpscaler.status
-        val anaglyph = anaglyph()
+        val anaglyph = anaglyph
         val language = Translations.language()
         if (config.revision != lastRevision || inWorld != lastInWorld || canScale != lastCanScale || scale != lastScale ||
             width != lastWidth || height != lastHeight || temporal != lastTemporal || taaActive != lastTaaActive ||
@@ -133,13 +135,13 @@ object StatusReporter {
         }
     }
 
-    //? if >=1.21 {
     private fun inWorld(): Boolean = Minecraft.getInstance().level != null
 
-    private fun anaglyph(): Boolean = false
+    //? if >=1.21 {
+    private val anaglyph: Boolean
+        get() = false
     //?} else {
-    /*private fun inWorld(): Boolean = Minecraft.getInstance().world != null
-
-    private fun anaglyph(): Boolean = Minecraft.getInstance().options.anaglyph
+    /*private val anaglyph: Boolean
+        get() = Minecraft.getInstance().options.anaglyph
     *///?}
 }

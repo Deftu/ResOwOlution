@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Now needs Fabric Loader 0.19.5 or newer, or 0.20.1 or newer on 26.4.
+- Now needs PolyCompose 3.2.1 or newer.
+
 ### Fixed
 
 - Picking AMD FSR no longer crashes the game on Linux.

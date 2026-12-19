@@ -1,36 +1,27 @@
 package dev.deftu.resowolution.mixin.legacy;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//? if >=1.21 {
-import net.minecraft.client.renderer.LevelRenderer;
-//?} else {
+//? if <1.21 {
 /*import dev.deftu.resowolution.render.EntityMotion;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.render.Culler;
-import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-*///?}
 
-//? if >=1.21 {
 @Mixin(LevelRenderer.class)
-//?} else {
-/*@Mixin(WorldRenderer.class)
-*///?}
 public class EntityMotionLegacyMixin {
-    //? if <1.21 {
-    /*@Inject(method = "renderEntities", at = @At("HEAD"))
-    private void resowolution$beginEntityCapture(Entity camera, Culler culler, float tickDelta, CallbackInfo ci) {
+    @Inject(method = "renderEntities", at = @At("HEAD"))
+    private void resowolution$beginEntityCapture(Entity camera, Frustum culler, float tickDelta, CallbackInfo ci) {
         EntityMotion.beginCapture(camera, tickDelta);
     }
 
     @Inject(method = "renderEntities", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=entities"))
-    private void resowolution$capturePreEntityDepth(Entity camera, Culler culler, float tickDelta, CallbackInfo ci) {
+    private void resowolution$capturePreEntityDepth(Entity camera, Frustum culler, float tickDelta, CallbackInfo ci) {
         EntityMotion.capturePreEntityDepth();
     }
 
@@ -38,7 +29,7 @@ public class EntityMotionLegacyMixin {
     @ModifyArg(
         method = "renderEntities",
         slice = @Slice(from = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=entities")),
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;render(Lnet/minecraft/entity/Entity;F)Z"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderDispatcher;render(Lnet/minecraft/world/entity/Entity;F)Z"),
         index = 0
     )
     private Entity resowolution$recordEntity(Entity entity, float tickDelta) {
@@ -55,5 +46,5 @@ public class EntityMotionLegacyMixin {
         EntityMotion.recordBlockEntity(blockEntity, tickDelta);
         return blockEntity;
     }
-    *///?}
 }
+*///?}

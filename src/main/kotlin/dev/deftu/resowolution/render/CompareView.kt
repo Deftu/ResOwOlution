@@ -15,7 +15,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
 /*import dev.deftu.resowolution.compat.CeraCompat
 import java.util.function.Supplier
-import net.minecraft.client.render.pipeline.RenderTarget
+import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 object CompareView {
@@ -39,6 +39,7 @@ object CompareView {
     private val sequence = SnapshotSequence(NATIVE_FRAMES, SETTLE_FRAMES, MAX_WAIT_FRAMES)
     private var nativeFrame: RenderTarget? = null
     private var upscaledFrame: RenderTarget? = null
+
     //? if >=1.21 {
     private val openScreen = Runnable { setScreen(CompareScreen()) }
     //?} else {
@@ -108,15 +109,18 @@ object CompareView {
                 nativeFrame = capture(main, nativeFrame)
                 ResOwOlutionConfig.nativeCapture = false
             }
+
             SnapshotStep.CAPTURE_UPSCALED -> {
                 upscaledFrame = capture(main, upscaledFrame)
                 openScreenLater()
             }
+
             SnapshotStep.GIVE_UP -> {
                 ResOwOlutionConfig.nativeCapture = false
                 releaseFrames()
                 show(SNAPSHOT_FAILED)
             }
+
             SnapshotStep.NONE -> {}
         }
 
@@ -124,7 +128,9 @@ object CompareView {
         val native = nativeFrame ?: return
         val upscaledTarget = upscaledFrame ?: return
         UpscaleBackend.drawSplit(native, upscaledTarget, main, CompareDivider.splitPixel(snapshotFraction, main.width))
-        rebind(main)
+        //? if <1.21.11 {
+        /*main.bindWrite(true)
+        *///?}
     }
 
     fun consumeLiveDrawn(): Boolean {
@@ -169,11 +175,16 @@ object CompareView {
     }
 
     private fun capture(main: RenderTarget, existing: RenderTarget?): RenderTarget {
-        val reusable = existing != null && existing.width == main.width && existing.height == main.height
-        if (!reusable) existing?.destroyBuffers()
-        val target = if (reusable) existing!! else RenderTargets.createColor(main.width, main.height)
+        val target = if (existing != null && existing.width == main.width && existing.height == main.height) {
+            existing
+        } else {
+            existing?.destroyBuffers()
+            RenderTargets.createColor(main.width, main.height)
+        }
         if (!RenderTargets.copyColor(main, target)) UpscaleBackend.drawSplit(main, null, target, target.width)
-        rebind(main)
+        //? if <1.21.11 {
+        /*main.bindWrite(true)
+        *///?}
         return target
     }
 
@@ -187,15 +198,9 @@ object CompareView {
         //?}
     }
 
-    private fun rebind(main: RenderTarget) {
-        //? if <1.21.11 {
-        /*main.bindWrite(true)
-        *///?}
-    }
-
     private fun upscalingOn(): Boolean {
         val config = ResOwOlutionConfig.snapshot
-        return RenderTargets.canScale() && config.enabled && (config.renderScale != 100f || config.dynamicResolution || config.upscaler != UpscalerMode.SPATIAL)
+        return RenderTargets.canScale && config.enabled && (config.renderScale != 100f || config.dynamicResolution || config.upscaler != UpscalerMode.SPATIAL)
     }
 
     private fun isShaderPackActive(): Boolean {
@@ -218,10 +223,8 @@ object CompareView {
         val minecraft = Minecraft.getInstance()
         //? if >=26.2 {
         minecraft.gui.setScreen(screen)
-        //?} else if >=1.21 {
+        //?} else {
         /*minecraft.setScreen(screen)
-        *///?} else {
-        /*minecraft.openScreen(screen)
         *///?}
     }
 }

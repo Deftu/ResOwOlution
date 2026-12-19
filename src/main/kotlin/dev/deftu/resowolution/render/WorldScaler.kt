@@ -22,7 +22,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
 /*import dev.deftu.resowolution.compat.ArgentumCompat
 import dev.deftu.resowolution.compat.CeraCompat
-import net.minecraft.client.render.pipeline.RenderTarget
+import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 object WorldScaler {
@@ -112,7 +112,7 @@ object WorldScaler {
 
         val nativeAa = config.nativeAa
         val fullScalePath = TemporalUpscaler.keepsFullScalePath(config.enabled, config.upscaler, packTaa, nativeAa)
-        if ((scale == 1f && !fullScalePath) || !RenderTargets.canScale()) {
+        if ((scale == 1f && !fullScalePath) || !RenderTargets.canScale) {
             release(main)
             temporalFrame = TemporalUpscaler.beginFrame(width, height, main.width, main.height, false, packTaa)
             EntityMotion.beginFrame(false, false, null)
@@ -139,7 +139,7 @@ object WorldScaler {
         taauFrame = beginTaau(scaledTarget, main, packTaa, config)
         OpaqueDepth.beginFrame(main, taauFrame || temporalFrame, temporalFrame, config)
         EntityMotion.beginFrame(
-            !isCeraActive() && config.entityMotion && (taauFrame || temporalFrame),
+            !isCeraActive && config.entityMotion && (taauFrame || temporalFrame),
             IrisCompat.isShaderPackInUse,
             backendKind(),
         )
@@ -274,16 +274,18 @@ object WorldScaler {
             config.targetFps,
             config.minScale,
             config.maxScale,
-            IrisCompat.isShaderPackInUse || isCeraActive(),
+            IrisCompat.isShaderPackInUse || isCeraActive,
         )
     }
 
     internal fun dynamicResolutionDebugLine(): String? = if (dynamicActive) dynamicResolution.debugLine() else null
 
     //? if >=1.21 {
-    private fun isCeraActive(): Boolean = false
+    private val isCeraActive: Boolean
+        get() = false
     //?} else {
-    /*private fun isCeraActive(): Boolean = CeraCompat.isEngineActive
+    /*private val isCeraActive: Boolean
+        get() = CeraCompat.isEngineActive
     *///?}
 
     //? if >=1.21.11 {

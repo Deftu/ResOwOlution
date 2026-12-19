@@ -23,7 +23,7 @@ internal class IrisVersionFields private constructor(private val depth: Field, p
             return try {
                 field.isAccessible = true
                 field
-            } catch (e: RuntimeException) {
+            } catch (_: RuntimeException) {
                 null
             }
         }

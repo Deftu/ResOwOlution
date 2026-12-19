@@ -7,7 +7,7 @@ import dev.deftu.resowolution.config.ConfigSnapshot
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 object OpaqueDepth {

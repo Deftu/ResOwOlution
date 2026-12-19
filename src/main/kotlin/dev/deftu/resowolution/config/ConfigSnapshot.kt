@@ -7,6 +7,8 @@ import dev.deftu.resowolution.temporal.FsrVersion
 import dev.deftu.resowolution.temporal.NativeBridge
 import dev.deftu.resowolution.temporal.UpscalerMode
 
+// A plain value holder, always built with named arguments.
+@Suppress("LongParameterList")
 class ConfigSnapshot(
     val enabled: Boolean,
     val renderScale: Float,

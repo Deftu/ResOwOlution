@@ -32,7 +32,7 @@ object MipBias {
 
     // The FSR 2 and DLSS guides specify log2(render / display) - 1; XeSS and FSR 1 specify the plain term.
     // Built-in TAA uses the plain term too: the extra stop flickers on pixel-art textures.
-    internal fun mipBias(scale: Float, path: MipBiasPath): Float {
+    internal fun biasFor(scale: Float, path: MipBiasPath): Float {
         if (scale >= 1f || scale <= 0f) return 0f
         val base = log2(scale)
         return when (path) {

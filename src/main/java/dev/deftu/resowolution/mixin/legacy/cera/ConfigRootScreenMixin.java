@@ -1,23 +1,20 @@
 package dev.deftu.resowolution.mixin.legacy.cera;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-
 //? if <1.21 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.deftu.resowolution.compat.CeraCompat;
-import java.nio.file.Path;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-*///?}
+import java.nio.file.Path;
 
 @Pseudo
 @Mixin(targets = "com.ventooth.swansong.shader.loader.config.ConfigRootScreen", remap = false)
 public class ConfigRootScreenMixin {
-    //? if <1.21 {
-    /*@Unique
+    @Unique
     private Path resowolution$configPath;
 
     @ModifyExpressionValue(
@@ -39,5 +36,5 @@ public class ConfigRootScreenMixin {
     private void resowolution$restoreUserOptions(CallbackInfo ci) {
         CeraCompat.restoreUserOptions(resowolution$configPath);
     }
-    *///?}
 }
+*///?}

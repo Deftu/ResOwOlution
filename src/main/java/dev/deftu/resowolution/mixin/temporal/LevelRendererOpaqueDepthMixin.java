@@ -1,25 +1,19 @@
 package dev.deftu.resowolution.mixin.temporal;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//? if >=1.21 {
-import net.minecraft.client.renderer.LevelRenderer;
-//?} else {
-/*import net.minecraft.client.render.world.WorldRenderer;
-*///?}
-
 //? if >=1.21 {
 import dev.deftu.resowolution.render.EntityMotion;
 import dev.deftu.resowolution.render.OpaqueDepth;
+import net.minecraft.client.renderer.LevelRenderer;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
 
 //? if >=26.3 {
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.frontend.FrontendRenderPass;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
@@ -38,11 +32,7 @@ import net.minecraft.client.renderer.RenderPassLayouts;
 /*import org.objectweb.asm.Opcodes;
 *///?}
 
-//? if >=1.21 {
 @Mixin(LevelRenderer.class)
-//?} else {
-/*@Mixin(WorldRenderer.class)
-*///?}
 public class LevelRendererOpaqueDepthMixin {
     //? if >=26.3 {
     @Shadow
@@ -67,19 +57,22 @@ public class LevelRendererOpaqueDepthMixin {
 
     // Other mods (Polydium) also close the main pass and write their reopened one back into the local. Keep a
     // pass they reopened; swap a closed one for ours; open a fresh one if ours was closed too.
+    @SuppressWarnings("ReferenceEquality")
     @Unique
     private RenderPass resowolution$currentMain(RenderPass renderPass) {
         RenderPass current = resowolution$resumedMain != null && (renderPass == resowolution$closedMain || resowolution$isClosed(renderPass))
-            ? resowolution$resumedMain
-            : renderPass;
+                ? resowolution$resumedMain
+                : renderPass;
         return resowolution$isClosed(current) ? resowolution$reopenMain(current) : current;
     }
 
     @Unique
     private static boolean resowolution$isClosed(RenderPass pass) {
-        return pass instanceof FrontendRenderPassAccessor accessor && accessor.resowolution$isClosed();
+        return pass instanceof FrontendRenderPass frontend && frontend.isClosed;
     }
 
+    // The caller has already closed the pass it hands in.
+    @SuppressWarnings("ReferenceEquality")
     @Unique
     private RenderPass resowolution$reopenMain(RenderPass closed) {
         RenderPass previous = resowolution$resumedMain;
@@ -170,11 +163,11 @@ public class LevelRendererOpaqueDepthMixin {
     *///?} else if >=1.21 && <1.21.11 {
     /*@Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=entities"))
     *///?}
-    //? if >=1.21 && <26.3 {
-    /*private void resowolution$capturePreEntityDepth(CallbackInfo ci) {
-        EntityMotion.capturePreEntityDepth();
-    }
-    *///?}
+       //? if >=1.21 && <26.3 {
+       /*private void resowolution$capturePreEntityDepth(CallbackInfo ci) {
+           EntityMotion.capturePreEntityDepth();
+       }
+       *///?}
 
     //? if >=26.2 && <26.3 {
     /*@Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeTranslucent()V"))
@@ -185,9 +178,10 @@ public class LevelRendererOpaqueDepthMixin {
     *///?} else if >=1.21 && <1.21.11 {
     /*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
     *///?}
-    //? if >=1.21 && <26.3 {
-    /*private void resowolution$captureBeforeTranslucent(CallbackInfo ci) {
-        OpaqueDepth.capture();
-    }
-    *///?}
+       //? if >=1.21 && <26.3 {
+       /*private void resowolution$captureBeforeTranslucent(CallbackInfo ci) {
+           OpaqueDepth.capture();
+       }
+       *///?}
 }
+//?}

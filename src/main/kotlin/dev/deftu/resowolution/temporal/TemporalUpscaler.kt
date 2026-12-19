@@ -12,7 +12,7 @@ import dev.deftu.resowolution.util.Translations
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 //? if >=1.21.11 {
@@ -126,6 +126,8 @@ object TemporalUpscaler {
         return mode == UpscalerMode.TAAU && (packTaa == PackTaaState.NO_TAA || packTaa == PackTaaState.FORCED_OFF)
     }
 
+    // displayName and providerVersion keep their instance until they change.
+    @Suppress("AvoidReferentialEquality")
     fun debugName(): String? {
         if (status == TemporalStatus.OFF) return null
         val name = ResOwOlutionConfig.snapshot.upscaler.displayName
@@ -191,6 +193,8 @@ object TemporalUpscaler {
         else -> null
     }
 
+    // The note keeps its instance until the status or language changes.
+    @Suppress("AvoidReferentialEquality")
     fun debugNote(): String? {
         val note = status.note ?: return null
         val detail = when (status) {
@@ -386,7 +390,7 @@ object TemporalUpscaler {
         contextVariant = variant
         contextVersion = try {
             NativeBridge.providerVersion(created)
-        } catch (t: Throwable) {
+        } catch (_: Throwable) {
             null
         }
         providerVersions[provider] = contextVersion

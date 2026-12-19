@@ -1,44 +1,32 @@
 package dev.deftu.resowolution.mixin.mipbias;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//? if >=1.21 {
-import net.minecraft.client.renderer.LevelRenderer;
-//?} else {
-/*import net.minecraft.client.Minecraft;
-*///?}
-
 //? if >=1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.deftu.resowolution.render.MipBias;
-import java.util.OptionalDouble;
+import net.minecraft.client.renderer.LevelRenderer;
 import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
+import java.util.OptionalDouble;
 
 //? if >=26.3 {
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-//?} else if >=1.21.11 {
+//?} else {
 /*import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 *///?}
 
-//? if >=1.21 {
 @Mixin(LevelRenderer.class)
-//?} else {
-/*@Mixin(Minecraft.class)
-*///?}
 public class ChunkSamplerMipBiasMixin {
-    //? if >=1.21.11 {
     @Shadow
     @Nullable
     private GpuSampler chunkLayerSampler;
@@ -63,14 +51,14 @@ public class ChunkSamplerMipBiasMixin {
     /*@WrapOperation(method = "method_62214", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/GpuDevice;createSampler(Lcom/mojang/blaze3d/textures/AddressMode;Lcom/mojang/blaze3d/textures/AddressMode;Lcom/mojang/blaze3d/textures/FilterMode;Lcom/mojang/blaze3d/textures/FilterMode;ILjava/util/OptionalDouble;)Lcom/mojang/blaze3d/textures/GpuSampler;"))
     *///?}
     private GpuSampler resowolution$biasChunkSampler(
-        GpuDevice device,
-        AddressMode addressModeU,
-        AddressMode addressModeV,
-        FilterMode minFilter,
-        FilterMode magFilter,
-        int maxAnisotropy,
-        OptionalDouble maxLod,
-        Operation<GpuSampler> original
+            GpuDevice device,
+            AddressMode addressModeU,
+            AddressMode addressModeV,
+            FilterMode minFilter,
+            FilterMode magFilter,
+            int maxAnisotropy,
+            OptionalDouble maxLod,
+            Operation<GpuSampler> original
     ) {
         MipBias.beginChunkSampler();
         GpuSampler sampler;
@@ -83,5 +71,5 @@ public class ChunkSamplerMipBiasMixin {
         MipBias.finishChunkSampler(sampler);
         return sampler;
     }
-    //?}
 }
+//?}

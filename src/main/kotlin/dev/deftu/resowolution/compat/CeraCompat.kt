@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
-import net.minecraft.client.render.pipeline.RenderTarget
+import com.mojang.blaze3d.pipeline.RenderTarget
 
 object CeraCompat {
     private val reloadGate = CeraReloadGate()

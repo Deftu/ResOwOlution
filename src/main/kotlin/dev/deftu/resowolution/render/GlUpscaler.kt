@@ -11,7 +11,7 @@ import org.lwjgl.opengl.GL20
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.platform.GlStateManager
 //?} else {
-/^import net.minecraft.client.render.pipeline.RenderTarget
+/^import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.render.platform.GLX
 ^///?}
 
@@ -85,11 +85,13 @@ object GlUpscaler {
         // 1.21.1 caches the last bound program and 1.8.9 draws fixed-function afterwards, so the caller's program must be restored.
         val previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM)
         scratch.runChain(source, destination, count) { input, output, i ->
-            drawPass(input, output, runnable[i]!!, runnableLinear[i])
+            drawPass(input, output, checkNotNull(runnable[i]), runnableLinear[i])
         }
         GL20.glUseProgram(previousProgram)
     }
 
+    // Takes every input of one TAA draw.
+    @Suppress("LongParameterList")
     fun drawTaau(
         scaled: RenderTarget,
         depth: Int,

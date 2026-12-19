@@ -29,6 +29,7 @@
             }
         ]
     },
+    "accessWidener": "resowolution.ct",
     "mixins": [
         "resowolution.mixins.json",
         "resowolution.iris.mixins.json",

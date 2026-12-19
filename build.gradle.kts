@@ -1,113 +1,46 @@
-import net.ornithemc.ploceus.api.PloceusGradleExtensionApi
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-
 plugins {
-    id("dev.kikugie.loom-back-compat")
-    id("org.jetbrains.kotlin.jvm") version "2.4.20"
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
-    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT" apply false
-    id("ploceus") version "1.17.4" apply false
-    id("dev.deftu.gradle.bloom") version "0.2.0"
-    id("me.modmuss50.mod-publish-plugin") version "2.2.0"
+    id("org.polyfrost.mod")
+    kotlin("jvm")
+    kotlin("plugin.compose")
 }
 
-val isOrnithe = stonecutter.current.version == "1.8.9"
-val ploceus = if (isOrnithe) {
-    pluginManager.apply("net.fabricmc.fabric-loom-remap")
-    pluginManager.apply("ploceus")
-
-    configurations.configureEach {
-        exclude(group = "org.lwjgl.lwjgl")
+polyfrost {
+    oneconfig("config", "config-impl", "events", "hud", "internal", "notifications", "ui", "utils")
+    fabricApi = false
+    lint {
+        // MineBench metric IDs
+        ignoreLangKeys("resowolution.render_width", "resowolution.render_height", "resowolution.upscaler_gpu_ms")
     }
-
-    extensions.getByType<PloceusGradleExtensionApi>().apply {
-        setIntermediaryGeneration(2)
+    modJson {
+        property("polycompose_version", prop("deps.polycompose"))
+        optionalMixins(
+            "resowolution.iris.mixins.json",
+            "resowolution.cera.mixins.json",
+            "resowolution.polydium.mixins.json",
+            "resowolution.vulkanmod.mixins.json",
+        )
     }
-} else {
-    null
 }
 
-val modid: String = sc.properties["mod.id"]
-val modname: String = sc.properties["mod.name"]
-val modversion: String = sc.properties["mod.version"]
-val moddescription: String = sc.properties["mod.description"]
-val mcversion: String = sc.current.version
-val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraft") ?: mcversion
-val versionrange: String = sc.properties["mod.mc_compat"]
-val loaderversion: String = sc.properties["deps.fabric_loader"]
-val oneconfigversion: String = sc.properties["deps.oneconfig"]
-val polycomposeversion: String = sc.properties["deps.polycompose"]
-val loader = if (isOrnithe) "ornithe" else "fabric"
-
-version = "$modversion+$mcversion"
-base.archivesName = modid
-
-val requiredJava: JavaVersion = when {
-    sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
-    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
-    sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
-    sc.current.parsed >= "1.17" -> JavaVersion.VERSION_16
-    else -> JavaVersion.VERSION_25
-}
-
-val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
-    ?.asList().orEmpty().map { it.toString() }
-
-repositories {
-    fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
-        forRepository { maven(url) { name = alias } }
-        filter { groups.forEach(::includeGroup) }
+// PolyCompose ships its own patched Compose UI and Skiko, and refuses to start next to the stock ones.
+configurations.runtimeClasspath {
+    exclude(group = "org.jetbrains.skiko")
+    for (module in arrayOf("ui", "ui-desktop", "ui-skiko", "ui-skiko-desktop")) {
+        exclude(group = "org.jetbrains.compose.ui", module = module)
     }
-
-    val local = mavenLocal()
-    mavenCentral()
-    google()
-    maven("https://repo.polyfrost.org/releases") { name = "Polyfrost Releases" }
-    maven("https://repo.polyfrost.org/snapshots") { name = "Polyfrost Snapshots" }
-    maven("https://redirector.kotlinlang.org/maven/compose-dev") { name = "Compose Dev" }
-    maven("https://central.sonatype.com/repository/maven-snapshots") {
-        name = "Sonatype Snapshots"
-        content { includeGroup("net.kyori") }
-    }
-    maven("https://maven.cloverclient.com/releases") {
-        content { includeGroup("pl.tomgirl") }
-    }
-    exclusiveContent {
-        forRepositories(maven("https://maven.deftu.dev/releases") { name = "Deftu" }, local)
-        filter { includeGroup("dev.deftu") }
-    }
-    strictMaven("https://maven.terraformersmc.com/", "TerraformersMC", "com.terraformersmc")
-    strictMaven("https://maven.fabricmc.net/", "FabricMC", "net.fabricmc")
-    strictMaven("https://maven.parchmentmc.org", "ParchmentMC", "org.parchmentmc.data")
-    strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
-    strictMaven("https://maven.taumc.org/releases", "TauMC", "dev.rdh")
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:$mcDependencyVersion")
-    if (isOrnithe) {
-        mappings(ploceus!!.layeredMappings {
-            mappings("net.ornithemc:feather-gen2:$mcversion+build.${sc.properties["feather_build"] as String}:v2") {
-                containsUnpick()
-            }
-        })
-    } else {
-        loomx.applyMojangMappings()
-    }
+    fun prop(key: String) = polyfrost.propOrNull("deps.$key")
 
-    modImplementation("net.fabricmc:fabric-loader:$loaderversion")
-    modImplementation("org.polyfrost.oneconfig:$mcversion-$loader:$oneconfigversion")
-    for (module in arrayOf("config", "config-impl", "events", "hud", "internal", "notifications", "ui", "utils")) {
-        implementation("org.polyfrost.oneconfig:$module:$oneconfigversion")
-    }
-    sc.properties.getOrNull<String>("deps.argentum")?.let { modCompileOnly("dev.rdh:argentum:$it") { isTransitive = false } }
-    sc.properties.getOrNull<String>("deps.cera")?.let { cera ->
+    modImplementation("org.polyfrost:polycompose-${sc.current.version}-${sc.current.project.substringAfterLast('-')}:${prop("polycompose")}")
+    prop("argentum")?.let { modCompileOnly("dev.rdh:argentum:$it") { isTransitive = false } }
+    prop("cera")?.let { cera ->
         modCompileOnly("maven.modrinth:cera:$cera") { isTransitive = false }
         // Cera nests swansong as jar-in-jar, which Loom leaves off the compile classpath.
         val ceraJar = configurations.detachedConfiguration(dependencies.create("maven.modrinth:cera:$cera")).apply { isTransitive = false }
         val ceraNestedJars = tasks.register<Sync>("extractCeraNestedJars") {
-            from(provider { zipTree(ceraJar.singleFile) }) {
+            from(zipTree(provider { ceraJar.singleFile })) {
                 include("META-INF/jars/*.jar")
                 eachFile { path = name }
             }
@@ -116,67 +49,15 @@ dependencies {
         }
         compileOnly(fileTree(ceraNestedJars.map { it.destinationDir }).builtBy(ceraNestedJars))
     }
-    sc.properties.getOrNull<String>("deps.iris")?.let { modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false } }
-    sc.properties.getOrNull<String>("deps.polydium")?.let { modCompileOnly("org.polyfrost:polydium:$it") { isTransitive = false } }
-    sc.properties.getOrNull<String>("deps.vulkanmod")?.let { modCompileOnly("maven.modrinth:vulkanmod:$it") { isTransitive = false } }
-    sc.properties.getOrNull<String>("deps.lwjgl_vulkan")?.let { compileOnly("org.lwjgl:lwjgl-vulkan:$it") }
-    sc.properties.getOrNull<String>("deps.polycompose")?.let { modImplementation("org.polyfrost:polycompose-$mcversion-$loader:$it") }
-    compileOnly("dev.deftu:minebench-api:${sc.properties["deps.minebench_api"] as String}")
+    prop("iris")?.let { modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false } }
+    prop("polydium")?.let { modCompileOnly("org.polyfrost:polydium:$it") { isTransitive = false } }
+    prop("vulkanmod")?.let { modCompileOnly("maven.modrinth:vulkanmod:$it") { isTransitive = false } }
+    prop("lwjgl_vulkan")?.let { compileOnly("org.lwjgl:lwjgl-vulkan:$it") }
+    compileOnly("dev.deftu:minebench-api:${prop("minebench_api")}")
 }
 
-configurations.runtimeClasspath {
-    exclude(group = "org.jetbrains.skiko")
-    for (module in arrayOf("ui", "ui-desktop", "ui-skiko", "ui-skiko-desktop")) {
-        exclude(group = "org.jetbrains.compose.ui", module = module)
-    }
-}
-
-loom {
-    fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
-
-    decompilerOptions.named("vineflower") {
-        options.put("mark-corresponding-synthetics", "1")
-    }
-
-    runConfigs.all {
-        preferGradleTask = true
-        generateRunConfig = true
-        runDirectory = rootProject.file("run")
-        jvmArguments.add("-Dmixin.debug.export=true")
-    }
-
-    runConfigs.remove(runConfigs["server"])
-}
-
-java {
-    withSourcesJar()
-    targetCompatibility = requiredJava
-    sourceCompatibility = requiredJava
-
-    toolchain {
-        vendor = JvmVendorSpec.ADOPTIUM
-        languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
-    }
-}
-
-val kotlinJvmTarget = JvmTarget.fromTarget(requiredJava.majorVersion)
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release = requiredJava.majorVersion.toInt()
-}
-
-tasks.withType<KotlinCompile>().configureEach {
-    compilerOptions.jvmTarget = kotlinJvmTarget
-}
-
-bloom {
-    replacement("@MOD_ID@", modid)
-    replacement("@MOD_NAME@", modname)
-    replacement("@MOD_VERSION@", modversion)
-}
-
-val shaderSources = rootProject.file("src/main/resources/assets/resowolution/shaders/core")
 val legacyShaders = tasks.register("generateLegacyShaders") {
+    val shaderSources = rootProject.file("src/main/resources/assets/resowolution/shaders/core")
     val outputRoot = layout.buildDirectory.dir("generated/legacyShaders")
     inputs.files(fileTree(shaderSources) { include("*.fsh") })
     outputs.dir(outputRoot)
@@ -199,139 +80,10 @@ val legacyShaders = tasks.register("generateLegacyShaders") {
     }
 }
 
-tasks {
-    processResources {
-        from(legacyShaders)
-
-        val props = mapOf(
-            "mod_id" to modid,
-            "mod_name" to modname,
-            "mod_version" to modversion,
-            "mod_description" to moddescription,
-            "minecraft_version_range" to versionrange,
-            "loader_version" to loaderversion,
-            "oneconfig_version" to oneconfigversion,
-            "polycompose_version" to polycomposeversion,
-            "java_version" to requiredJava.majorVersion,
-        )
-
-        inputs.properties(props)
-
-        filesMatching("fabric.mod.json") { expand(props) }
-
-        val mixinJava = "JAVA_${requiredJava.majorVersion}"
-        inputs.property("mixinJava", mixinJava)
-        filesMatching("*.mixins.json") { expand("java" to mixinJava) }
-
-        dependsOn(rootProject.tasks.named("buildNative"))
-        from(rootProject.file("native/build/release/natives")) {
-            into("natives")
-        }
-    }
-
-    jar {
-        inputs.property("archivesName", base.archivesName)
-
-        from(rootProject.file("LICENSE.md")) {
-            rename { "${it}_${inputs.properties["archivesName"]}" }
-        }
-    }
-
-    register<Copy>("buildAndCollect") {
-        group = "build"
-        description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
-
-        inputs.property("version", modversion)
-        from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/$modversion"))
+tasks.processResources {
+    from(legacyShaders)
+    dependsOn(rootProject.tasks.named("buildNative"))
+    from(rootProject.file("native/build/release/natives")) {
+        into("natives")
     }
 }
-
-val modrinthId = listOf("oneconfig.publish.modrinth", "publish.modrinth")
-    .firstNotNullOfOrNull { findProperty(it) }?.toString()?.takeIf { it.isNotBlank() }
-val modrinthToken = listOf("oneconfig.publish.modrinth.token", "publish.modrinth.token", "modrinth.token")
-    .firstNotNullOfOrNull { findProperty(it) }?.toString()?.takeIf { it.isNotBlank() }
-val curseforgeId = listOf("oneconfig.publish.curseforge", "publish.curseforge")
-    .firstNotNullOfOrNull { findProperty(it) }?.toString()?.takeIf { it.isNotBlank() }
-val curseforgeToken = listOf("oneconfig.publish.curseforge.token", "publish.curseforge.token", "curseforge.token")
-    .firstNotNullOfOrNull { findProperty(it) }?.toString()?.takeIf { it.isNotBlank() }
-
-val changelogFile = rootProject.file("CHANGELOG.md")
-
-fun currentChangelogSection(): String? {
-    if (!changelogFile.exists()) return null
-    val headingPattern = Regex("^##\\s+\\[?v?" + Regex.escape(modversion) + "]?(\\s.*)?$")
-    val lines = changelogFile.readLines()
-    val start = lines.indexOfFirst { headingPattern.matches(it.trimEnd()) }
-    if (start < 0) return null
-    val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
-    val section = lines.subList(start + 1, end)
-    if (section.none { it.isNotBlank() && !it.trimStart().startsWith("#") }) return null
-    return section.joinToString("\n").trim()
-}
-
-fun missingChangelog() = GradleException("Changelog for version $modversion not found. Add a non-empty `## [$modversion] - YYYY-MM-DD` section to CHANGELOG.md.")
-
-val validateChangelog = tasks.register("validateChangelog") {
-    description = "Validates that CHANGELOG.md has a non-empty section for the current version."
-    doLast {
-        val section = currentChangelogSection() ?: throw missingChangelog()
-        logger.lifecycle("Changelog for $modversion:\n$section")
-    }
-}
-
-tasks.matching { it.name == "publishMods" || it.name == "publishModrinth" || it.name == "publishCurseforge" }.configureEach {
-    dependsOn(validateChangelog)
-}
-
-publishMods {
-    file = loomx.modJar.flatMap { it.archiveFile }
-
-    displayName = modversion
-    version = "v$modversion"
-    changelog = providers.provider { currentChangelogSection() ?: throw missingChangelog() }
-    type = when {
-        "beta" in modversion.lowercase() -> BETA
-        "alpha" in modversion.lowercase() -> ALPHA
-        else -> STABLE
-    }
-
-    modLoaders.add(loader)
-
-    dryRun = modrinthId == null || modrinthToken == null || (curseforgeId != null && curseforgeToken == null)
-
-    if (modrinthId != null) {
-        modrinth {
-            projectId = modrinthId
-            accessToken = modrinthToken.orEmpty()
-
-            minecraftVersions.addAll(compatibleVersions.ifEmpty { listOf(mcversion) })
-
-            requires("oneconfig")
-            requires("fabric-language-kotlin")
-            findProperty("publish.modrinth.compose-bundle")
-                ?.toString()
-                ?.takeIf { it.isNotBlank() }
-                ?.let { requires(it) }
-        }
-    }
-
-    if (curseforgeId != null && !isOrnithe) {
-        curseforge {
-            projectId = curseforgeId
-            accessToken = curseforgeToken.orEmpty()
-
-            minecraftVersions.addAll(compatibleVersions.ifEmpty { listOf(mcversion) })
-            client = true
-
-            requires("oneconfig")
-            requires("fabric-language-kotlin")
-            findProperty("publish.curseforge.compose-bundle.slug")
-                ?.toString()
-                ?.takeIf { it.isNotBlank() }
-                ?.let { requires(it) }
-        }
-    }
-}
-
-if (curseforgeId != null && isOrnithe) tasks.register("publishCurseforge")

@@ -1,32 +1,30 @@
 package dev.deftu.resowolution.mixin;
 
-import org.spongepowered.asm.mixin.Mixin;
-
 //? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.deftu.resowolution.render.DebugInfo;
-import java.util.List;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-*///?}
+import java.util.List;
 
 //? if >=1.21 {
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 //?} else {
-/*import net.minecraft.client.gui.overlay.DebugOverlay;
-*///?}
+/^import net.minecraft.client.gui.components.DebugScreenOverlay;
+^///?}
 
 //? if >=1.21 {
 @Mixin(DebugScreenOverlay.class)
 //?} else {
-/*@Mixin(DebugOverlay.class)
-*///?}
+/^@Mixin(DebugScreenOverlay.class)
+^///?}
 public class DebugOverlayMixin {
-    //? if <1.21.11 {
-    /*@Unique
+    @Unique
     private List<String> resowolution$lastSystemInfo;
 
     // Overlay mods (Argentum Extras) can return the same list across frames, already holding the section.
+    @SuppressWarnings("ReferenceEquality")
     //? if >=1.21 {
     @ModifyReturnValue(method = "getSystemInformation", at = @At("RETURN"))
     //?} else {
@@ -42,5 +40,5 @@ public class DebugOverlayMixin {
         lines.addAll(DebugInfo.titledLines());
         return lines;
     }
-    *///?}
 }
+*///?}

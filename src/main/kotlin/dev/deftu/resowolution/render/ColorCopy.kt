@@ -3,7 +3,7 @@ package dev.deftu.resowolution.render
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 //? if <1.21.11 {
@@ -91,7 +91,7 @@ private val ColorStore.colorHandle: TextureHandle get() = this
 private fun sameColorFormat(store: ColorStore, source: RenderTarget): Boolean = true
 private fun deleteColor(store: ColorStore) = GlShim.deleteTexture(store)
 
-private fun allocateColor(existing: ColorStore?, label: String, source: RenderTarget, width: Int, height: Int): ColorStore {
+private fun allocateColor(existing: ColorStore?, label: String, source: RenderTarget, width: Int, height: Int): ColorStore? {
     val texture = existing ?: GlShim.genTexture()
     val previous = GlShim.previousBinding()
     GlShim.bindTexture(texture)

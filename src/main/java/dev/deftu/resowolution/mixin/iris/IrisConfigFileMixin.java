@@ -1,5 +1,6 @@
 package dev.deftu.resowolution.mixin.iris;
 
+//? if >=1.21 {
 import dev.deftu.resowolution.compat.IrisCompat;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -17,3 +18,4 @@ public class IrisConfigFileMixin {
         IrisCompat.restoreUserOptions(properties);
     }
 }
+//?}

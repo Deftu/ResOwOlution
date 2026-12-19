@@ -3,40 +3,7 @@
   "compatibilityLevel": "${java}",
   "minVersion": "0.8",
   "package": "dev.deftu.resowolution.mixin",
-  "plugin": "dev.deftu.resowolution.mixin.ResOwOlutionMixinPlugin",
   "injectors": {
     "defaultRequire": 1
-  },
-  "client": [
-    "DebugOverlayMixin",
-    "DebugScreenEntriesMixin",
-    "GameRendererMixin",
-    "LevelRendererOutlineMixin",
-    "RenderTypeOutlineMixin",
-    "gui.CompareHudMixin",
-    "gui.GuiRendererMixin",
-    "gui.MinecraftMixin",
-    "gui.WindowMixin",
-    "legacy.EntityMotionLegacyMixin",
-    "legacy.GameRendererTaauMixin",
-    "legacy.MinecraftFrameStartMixin",
-    "legacy.MinecraftTimerAccessor",
-    "legacy.OpaqueDepthLegacyMixin",
-    "legacy.TextRendererCaptureMixin",
-    "mipbias.ChunkSamplerMipBiasMixin",
-    "mipbias.GlSamplerAccessor",
-    "mipbias.VulkanSamplerMipBiasMixin",
-    "mipbias.WorldTextureMipBiasMixin",
-    "temporal.EntityMotionCaptureMixin",
-    "temporal.FontTextCaptureMixin",
-    "temporal.FrontendRenderPassAccessor",
-    "temporal.GameRendererJitterMixin",
-    "temporal.LevelRendererOpaqueDepthMixin",
-    "temporal.ParticleMotionCaptureMixin",
-    "temporal.PreparedTextBuilderAccessor",
-    "temporal.TextFeaturePoseMixin",
-    "vulkan.GpuDeviceAccessor",
-    "vulkan.VulkanBackendMixin",
-    "vulkan.VulkanInstanceMixin"
-  ]
+  }
 }

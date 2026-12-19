@@ -1,27 +1,20 @@
 package dev.deftu.resowolution.mixin.gui;
 
-import net.minecraft.client.Minecraft;
-import org.spongepowered.asm.mixin.Mixin;
-
 //? if >=1.21.11 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.Window;
 import dev.deftu.resowolution.gui.PreciseGuiScale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiRenderer;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-//?}
 
-//? if >=1.21.11 {
 @Mixin(GuiRenderer.class)
-//?} else {
-/*@Mixin(Minecraft.class)
-*///?}
 public class GuiRendererMixin {
-    //? if >=1.21.11 {
     //? if >=26.4 {
     /*@Unique
     private static final String resowolution$SCISSOR_METHOD = "tryEnableScissor";
@@ -78,7 +71,7 @@ public class GuiRendererMixin {
 
     // Math.max ordinals 0 and 1 are the scissor width and height.
     @ModifyExpressionValue(method = resowolution$SCISSOR_METHOD, at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 0))
-    private int resowolution$preciseScissorWidth(int width, @Local(argsOnly = true) ScreenRectangle rectangle) {
+    private int resowolution$preciseScissorWidth(int width, ScreenRectangle rectangle) {
         if (!PreciseGuiScale.getApplied()) {
             return width;
         }
@@ -89,7 +82,7 @@ public class GuiRendererMixin {
     }
 
     @ModifyExpressionValue(method = resowolution$SCISSOR_METHOD, at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 1))
-    private int resowolution$preciseScissorHeight(int height, @Local(argsOnly = true) ScreenRectangle rectangle) {
+    private int resowolution$preciseScissorHeight(int height, ScreenRectangle rectangle) {
         if (!PreciseGuiScale.getApplied()) {
             return height;
         }
@@ -109,5 +102,5 @@ public class GuiRendererMixin {
     private static Window resowolution$window() {
         return Minecraft.getInstance().getWindow();
     }
-    //?}
 }
+//?}

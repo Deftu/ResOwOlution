@@ -3,14 +3,7 @@
   "compatibilityLevel": "${java}",
   "minVersion": "0.8",
   "package": "dev.deftu.resowolution.mixin.vulkanmod",
-  "plugin": "dev.deftu.resowolution.mixin.vulkanmod.VulkanModMixinPlugin",
   "injectors": {
     "defaultRequire": 0
-  },
-  "client": [
-    "VulkanModDeviceMixin",
-    "VulkanModInstanceMixin",
-    "VulkanModMainPassMixin",
-    "VulkanModSwapChainMixin"
-  ]
+  }
 }

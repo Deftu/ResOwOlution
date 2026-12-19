@@ -1,27 +1,17 @@
 package dev.deftu.resowolution.mixin.temporal;
 
-import org.spongepowered.asm.mixin.Mixin;
-
-//? if >=1.21 {
-import net.minecraft.client.renderer.GameRenderer;
-//?} else {
-/*import net.minecraft.client.render.GameRenderer;
-*///?}
-
 //? if >=1.21 {
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.deftu.resowolution.temporal.TemporalFrame;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//?}
-
-//? if >=1.21 {
-import net.minecraft.world.phys.Vec3;
-//?}
 
 //? if >=1.21.11 {
 import dev.deftu.resowolution.render.OutlineProjection;
@@ -29,13 +19,12 @@ import dev.deftu.resowolution.render.OutlineProjection;
 
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-//?} else if >=1.21 {
+//?} else {
 /*import org.joml.Quaternionf;
 *///?}
 
 @Mixin(GameRenderer.class)
 public class GameRendererJitterMixin {
-    //? if >=1.21 {
     @Unique
     private static final float[] resowolution$projection = new float[16];
 
@@ -44,7 +33,6 @@ public class GameRendererJitterMixin {
 
     @Unique
     private static final float[] resowolution$jittered = new float[16];
-    //?}
 
     //? if >=1.21 && <26.1 {
     /*@Unique
@@ -54,7 +42,6 @@ public class GameRendererJitterMixin {
     private static final Quaternionf resowolution$inverseRotation = new Quaternionf();
     *///?}
 
-    //? if >=1.21 {
     //? if >=26.3 {
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"))
     //?} else if >=26.1 {
@@ -85,11 +72,11 @@ public class GameRendererJitterMixin {
         float near = 0.05F;
         float far = renderer.getDepthFar();
         *///?}
-        //? if >=1.21.11 && <26.1 {
-        /*Vec3 position = camera.position();
-        *///?} else if <1.21.11 {
-        /*Vec3 position = camera.getPosition();
-        *///?}
+           //? if >=1.21.11 && <26.1 {
+           /*Vec3 position = camera.position();
+           *///?} else if <1.21.11 {
+           /*Vec3 position = camera.getPosition();
+           *///?}
         projection.get(resowolution$projection);
         TemporalFrame.INSTANCE.record(resowolution$projection, resowolution$viewRotation, position.x, position.y, position.z, near, far);
         TemporalFrame.INSTANCE.applyJitter(resowolution$projection, resowolution$jittered);
@@ -98,5 +85,5 @@ public class GameRendererJitterMixin {
         OutlineProjection.prepare(resowolution$projection);
         //?}
     }
-    //?}
 }
+//?}

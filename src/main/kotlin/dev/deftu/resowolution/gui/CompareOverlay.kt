@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 /*import net.minecraft.client.gui.GuiGraphics
 *///?} else {
 /*import net.minecraft.client.gui.GuiElement
-import net.minecraft.client.render.TextRenderer
+import net.minecraft.client.gui.Font
 *///?}
 
 // 1.8.9 draws GUI through static helpers, so the font stands in for the canvas.
@@ -21,7 +21,7 @@ typealias GuiCanvas = GuiGraphicsExtractor
 //?} else if >=1.21 {
 /*typealias GuiCanvas = GuiGraphics
 *///?} else {
-/*typealias GuiCanvas = TextRenderer
+/*typealias GuiCanvas = Font
 *///?}
 
 object CompareOverlay {
@@ -56,7 +56,9 @@ object CompareOverlay {
 
         when (CompareView.phase) {
             SnapshotPhase.NATIVE, SnapshotPhase.SETTLE -> centered(canvas, CompareView.CAPTURING, width, MARGIN)
+
             SnapshotPhase.SHOW -> {}
+
             SnapshotPhase.IDLE -> if (CompareView.isLive) {
                 if (CompareView.consumeLiveDrawn()) {
                     split(canvas, width, height, CompareDivider.MIDDLE, CompareView.STRETCHED, CompareView.UPSCALED)
@@ -77,10 +79,10 @@ object CompareOverlay {
         fill(canvas, divider, 0, divider + 1, height, DIVIDER_COLOR)
         val y = height - MARGIN - LINE_HEIGHT
         val left = index(leftKey)
-        val leftWidth = width(canvas, left)
+        val leftWidth = width(left)
         if (CompareDivider.leftLabelFits(divider, leftWidth, MARGIN)) label(canvas, text(left), MARGIN, y, leftWidth)
         val right = index(rightKey)
-        val rightWidth = width(canvas, right)
+        val rightWidth = width(right)
         if (CompareDivider.rightLabelFits(divider + 1, width, rightWidth, MARGIN)) {
             label(canvas, text(right), CompareDivider.rightLabelX(width, rightWidth, MARGIN), y, rightWidth)
         }
@@ -88,7 +90,7 @@ object CompareOverlay {
 
     private fun centered(canvas: GuiCanvas, key: String, width: Int, y: Int) {
         val index = index(key)
-        val textWidth = width(canvas, index)
+        val textWidth = width(index)
         label(canvas, text(index), (width - textWidth) / 2, y, textWidth)
     }
 
@@ -124,17 +126,9 @@ object CompareOverlay {
 
     private fun text(index: Int): String = texts[index] ?: Translations.get(keys[index]).also { texts[index] = it }
 
-    private fun width(canvas: GuiCanvas, index: Int): Int {
+    private fun width(index: Int): Int {
         val cached = widths[index]
         if (cached >= 0) return cached
-        return measure(canvas, text(index)).also { widths[index] = it }
-    }
-
-    private fun measure(canvas: GuiCanvas, text: String): Int {
-        //? if >=1.21 {
-        return Minecraft.getInstance().font.width(text)
-        //?} else {
-        /*return canvas.getWidth(text)
-        *///?}
+        return Minecraft.getInstance().font.width(text(index)).also { widths[index] = it }
     }
 }

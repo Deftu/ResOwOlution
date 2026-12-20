@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.piston.PistonMovingBlockEntity
 import org.joml.Matrix4fc
 //?} else {
 /*import dev.deftu.resowolution.temporal.EntityMotionFrame
-import net.minecraft.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.block.entity.ChestBlockEntity
 import net.minecraft.block.entity.EnchantingTableBlockEntity
 import net.minecraft.block.entity.EndPortalBlockEntity

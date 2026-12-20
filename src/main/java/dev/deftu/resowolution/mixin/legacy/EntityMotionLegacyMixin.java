@@ -2,7 +2,7 @@ package dev.deftu.resowolution.mixin.legacy;
 
 //? if <1.21 {
 /*import dev.deftu.resowolution.render.EntityMotion;
-import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.entity.Entity;
@@ -39,7 +39,7 @@ public class EntityMotionLegacyMixin {
 
     @ModifyArg(
         method = "renderEntities",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/block/entity/BlockEntityRenderDispatcher;render(Lnet/minecraft/block/entity/BlockEntity;FI)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/block/entity/BlockEntityRenderDispatcher;render(Lnet/minecraft/world/level/block/entity/BlockEntity;FI)V"),
         index = 0
     )
     private BlockEntity resowolution$recordBlockEntity(BlockEntity blockEntity, float tickDelta, int blockMiningProgress) {

@@ -94,6 +94,7 @@ object StatusReporter {
             lastScale = scale
             lastWidth = width
             lastHeight = height
+            if (temporal != lastTemporal) ResOwOlutionConfig.refreshHidden()
             lastTemporal = temporal
             lastTaaActive = taaActive
             lastTaaStalled = taaStalled

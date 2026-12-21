@@ -27,6 +27,7 @@ class ConfigSnapshot(
     val maxScale: Float,
     val preciseGuiScale: Boolean,
     val guiScale: Float,
+    val approvedDownloads: Int,
     val revision: Int,
 ) {
     fun variant(provider: Int): Int = when (provider) {
@@ -34,4 +35,6 @@ class ConfigSnapshot(
         NativeBridge.PROVIDER_DLSS -> dlssPreset.variant
         else -> 0
     }
+
+    fun downloadApproved(provider: Int): Boolean = approvedDownloads and NativeBridge.providerBit(provider) != 0
 }

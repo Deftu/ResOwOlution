@@ -96,6 +96,7 @@ object TemporalUpscaler {
         nativeLoaded: Boolean,
         enabledMask: Int,
         runtimeState: RuntimeState,
+        downloadApproved: Boolean,
         failed: Boolean,
         addonMissing: Boolean,
         nativeAa: Boolean,
@@ -103,7 +104,7 @@ object TemporalUpscaler {
         if (!nativeLoaded) return TemporalStatus.UNSUPPORTED
         if (addonMissing) return TemporalStatus.ADDON_NEEDED
         when (runtimeState) {
-            RuntimeState.MISSING -> return TemporalStatus.DOWNLOAD_NEEDED
+            RuntimeState.MISSING -> return if (downloadApproved) TemporalStatus.DOWNLOAD_NEEDED else TemporalStatus.DOWNLOAD_NOT_APPROVED
             RuntimeState.DOWNLOADING -> return TemporalStatus.DOWNLOADING
             RuntimeState.FAILED -> return TemporalStatus.DOWNLOAD_FAILED
             RuntimeState.READY -> {}
@@ -275,6 +276,7 @@ object TemporalUpscaler {
             nativeLoaded = nativeLoaded,
             enabledMask = if (nativeLoaded) enabledMask else 0,
             runtimeState = if (nativeLoaded && !addonMissing) runtimeState(provider) else RuntimeState.MISSING,
+            downloadApproved = ResOwOlutionConfig.snapshot.downloadApproved(provider),
             failed = failed,
             addonMissing = addonMissing,
             nativeAa = nativeAa,

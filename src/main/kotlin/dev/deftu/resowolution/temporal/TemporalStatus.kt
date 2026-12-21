@@ -9,6 +9,7 @@ enum class TemporalStatus(noteKey: String?, val requestsDownload: Boolean = fals
     NEEDS_VULKAN("resowolution.debug.status.needs_vulkan"),
     UNSUPPORTED("resowolution.debug.status.unsupported"),
     ADDON_NEEDED("resowolution.debug.status.addon_needed"),
+    DOWNLOAD_NOT_APPROVED("resowolution.debug.status.download_not_approved"),
     DOWNLOAD_NEEDED("resowolution.debug.status.downloading", requestsDownload = true),
     DOWNLOADING("resowolution.debug.status.downloading"),
     DOWNLOAD_FAILED("resowolution.debug.status.download_failed"),

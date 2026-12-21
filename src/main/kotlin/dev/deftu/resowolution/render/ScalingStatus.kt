@@ -85,6 +85,11 @@ object ScalingStatus {
                 StatusKind.IDLE,
                 null,
             )
+            TemporalStatus.DOWNLOAD_NOT_APPROVED -> blocked(
+                Blocker.DOWNLOAD_NOT_APPROVED,
+                Translations.get("resowolution.status.download_not_approved.heading", name),
+                Translations.get("resowolution.status.download_not_approved", name, vendor(facts.upscaler), fallback(facts, untilThen = true)),
+            )
             TemporalStatus.DOWNLOAD_NEEDED, TemporalStatus.DOWNLOADING -> StatusReport(
                 Translations.get("resowolution.status.downloading.heading", name),
                 Translations.get("resowolution.status.downloading", vendor(facts.upscaler), fallback(facts, untilThen = true)),

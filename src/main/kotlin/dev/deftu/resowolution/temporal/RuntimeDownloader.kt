@@ -56,7 +56,7 @@ object RuntimeDownloader {
     val platformSupported: Boolean
         get() = platform == WINDOWS || platform == LINUX
 
-    internal val downloadsSupported: Boolean
+    val downloadsSupported: Boolean
         get() = platform == WINDOWS
 
     val fsrBuiltIn: Boolean by lazy {
@@ -66,7 +66,7 @@ object RuntimeDownloader {
     val builtInMask: Int
         get() = if (fsrBuiltIn) NativeBridge.providerBit(NativeBridge.PROVIDER_FSR) else 0
 
-    internal fun isBuiltIn(provider: Int): Boolean = provider == NativeBridge.PROVIDER_FSR && fsrBuiltIn
+    fun isBuiltIn(provider: Int): Boolean = provider == NativeBridge.PROVIDER_FSR && fsrBuiltIn
 
     private val installer: RuntimeInstaller by lazy {
         RuntimeInstaller(TemporalRuntime.runtimesDirectory, SPECS)

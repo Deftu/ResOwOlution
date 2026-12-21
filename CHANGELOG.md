@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Picking FSR, XeSS or DLSS no longer downloads the upscaler's files. The settings say where the files come from and how big they are, and ResOwOlution only downloads them when you click Download. Files you already downloaded keep working.
+
 ## [0.1.0-beta.3] - 2026-12-20
 
 ### Changed

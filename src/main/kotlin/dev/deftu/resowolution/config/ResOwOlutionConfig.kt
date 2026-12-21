@@ -9,7 +9,9 @@ import dev.deftu.resowolution.render.TaauHistoryFilter
 import dev.deftu.resowolution.temporal.DlssAddon
 import dev.deftu.resowolution.temporal.DlssPreset
 import dev.deftu.resowolution.temporal.FsrVersion
+import dev.deftu.resowolution.temporal.NativeBridge
 import dev.deftu.resowolution.temporal.RuntimeDownloader
+import dev.deftu.resowolution.temporal.RuntimeState
 import dev.deftu.resowolution.temporal.UpscalerMode
 import org.polyfrost.oneconfig.api.config.v1.KtConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
@@ -77,6 +79,10 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
     val fsrNote by vendorNote(UpscalerMode.FSR)
     val xessNote by vendorNote(UpscalerMode.XESS)
     val dlssNote by vendorNote(UpscalerMode.DLSS)
+
+    val fsrDownload by downloadButton(UpscalerMode.FSR)
+    val xessDownload by downloadButton(UpscalerMode.XESS)
+    val dlssDownload by downloadButton(UpscalerMode.DLSS)
 
     val filterOnlyNote by info(
         name = UpscalerMode.SPATIAL.key,
@@ -220,6 +226,10 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
         addMetadata("hidden", true)
     }
 
+    var approvedDownloads by Provider(0, null, null, null, null, Int::class.javaObjectType, Visualizer.SwitchVisualizer()) {
+        addMetadata("hidden", true)
+    }
+
     fun applyIntegratedGpuDefaults(integrated: Boolean) {
         if (integratedGpuDefaultsApplied) return
         integratedGpuDefaultsApplied = true
@@ -263,6 +273,7 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
         maxScale = maxScale,
         preciseGuiScale = preciseGuiScale,
         guiScale = guiScale,
+        approvedDownloads = approvedDownloads,
         revision = revision,
     )
 
@@ -273,12 +284,39 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
         subcategory = UPSCALER,
     )
 
+    private fun downloadButton(mode: UpscalerMode) = button(
+        name = "resowolution.config.download.${mode.name.lowercase()}.title",
+        description = "resowolution.config.download.${mode.name.lowercase()}.description",
+        category = RENDERING,
+        subcategory = UPSCALER,
+        textKey = "resowolution.config.download.button",
+    ) {
+        val provider = mode.provider ?: return@button
+        approvedDownloads = approvedDownloads or NativeBridge.providerBit(provider)
+        save()
+        refreshSnapshot()
+        refreshHidden()
+    }
+
+    private fun downloadHidden(mode: UpscalerMode): Boolean {
+        val provider = mode.provider ?: return true
+        return upscaler != mode ||
+            snapshot.downloadApproved(provider) ||
+            !RuntimeDownloader.downloadsSupported ||
+            RuntimeDownloader.isBuiltIn(provider) ||
+            (mode == UpscalerMode.DLSS && !DlssAddon.installed) ||
+            RuntimeDownloader.state(provider) == RuntimeState.READY
+    }
+
     init {
         StatusReporter.register()
         hideIf(::taaNote) { upscaler != UpscalerMode.TAAU }
         hideIf(::fsrNote) { upscaler != UpscalerMode.FSR }
         hideIf(::xessNote) { upscaler != UpscalerMode.XESS }
         hideIf(::dlssNote) { upscaler != UpscalerMode.DLSS }
+        hideIf(::fsrDownload) { downloadHidden(UpscalerMode.FSR) }
+        hideIf(::xessDownload) { downloadHidden(UpscalerMode.XESS) }
+        hideIf(::dlssDownload) { downloadHidden(UpscalerMode.DLSS) }
         hideIf(::filterOnlyNote) { upscaler != UpscalerMode.SPATIAL }
         hideIf(::guiScale) { !preciseGuiScale }
         hideIf(::fsrVersion) { upscaler != UpscalerMode.FSR }
@@ -301,7 +339,7 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
         }
     }
 
-    private fun refreshHidden() {
+    fun refreshHidden() {
         tree?.map?.values?.forEach { (it as? Property<*>)?.revaluateDisplay() }
     }
 }

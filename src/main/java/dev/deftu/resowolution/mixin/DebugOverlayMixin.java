@@ -3,6 +3,7 @@ package dev.deftu.resowolution.mixin;
 //? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.deftu.resowolution.render.DebugInfo;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +22,7 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 ^///?}
 public class DebugOverlayMixin {
     @Unique
-    private List<String> resowolution$lastSystemInfo;
+    private @Nullable List<String> resowolution$lastSystemInfo;
 
     // Overlay mods (Argentum Extras) can return the same list across frames, already holding the section.
     @SuppressWarnings("ReferenceEquality")

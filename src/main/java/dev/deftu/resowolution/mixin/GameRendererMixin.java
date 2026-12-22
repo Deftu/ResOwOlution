@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 //?} else if >=1.21.11 {
 /*import com.mojang.blaze3d.textures.GpuTexture;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 
@@ -87,7 +88,7 @@ public class GameRendererMixin {
     }
     //?} else if >=1.21.11 {
     /*@ModifyArg(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V", ordinal = 0), index = 0)
-    private GpuTexture resowolution$upscaleBeforeHand(GpuTexture depthTexture) {
+    private @Nullable GpuTexture resowolution$upscaleBeforeHand(GpuTexture depthTexture) {
         RenderTarget main = RenderTargets.INSTANCE.mainRenderTarget();
         boolean swapped = WorldScaler.isSwapped();
         WorldScaler.beforeHand(main);

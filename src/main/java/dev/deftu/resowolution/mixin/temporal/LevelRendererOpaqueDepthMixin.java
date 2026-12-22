@@ -15,10 +15,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.frontend.FrontendRenderPass;
 import net.minecraft.client.renderer.LevelTargetBundle;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 //?}
@@ -40,10 +42,10 @@ public class LevelRendererOpaqueDepthMixin {
     private LevelTargetBundle targets;
 
     @Unique
-    private static RenderPass resowolution$resumedMain;
+    private static @Nullable RenderPass resowolution$resumedMain;
 
     @Unique
-    private static RenderPass resowolution$closedMain;
+    private static @Nullable RenderPass resowolution$closedMain;
 
     @Unique
     private static void resowolution$closeResumedMain() {
@@ -60,8 +62,9 @@ public class LevelRendererOpaqueDepthMixin {
     @SuppressWarnings("ReferenceEquality")
     @Unique
     private RenderPass resowolution$currentMain(RenderPass renderPass) {
-        RenderPass current = resowolution$resumedMain != null && (renderPass == resowolution$closedMain || resowolution$isClosed(renderPass))
-                ? resowolution$resumedMain
+        RenderPass resumed = resowolution$resumedMain;
+        RenderPass current = resumed != null && (renderPass == resowolution$closedMain || resowolution$isClosed(renderPass))
+                ? resumed
                 : renderPass;
         return resowolution$isClosed(current) ? resowolution$reopenMain(current) : current;
     }
@@ -77,21 +80,22 @@ public class LevelRendererOpaqueDepthMixin {
     private RenderPass resowolution$reopenMain(RenderPass closed) {
         RenderPass previous = resowolution$resumedMain;
         resowolution$closedMain = closed;
-        resowolution$resumedMain = resowolution$openMainPass();
+        RenderPass reopened = resowolution$openMainPass();
+        resowolution$resumedMain = reopened;
         if (previous != null && previous != closed) {
             previous.close();
         }
 
-        return resowolution$resumedMain;
+        return reopened;
     }
 
     @Unique
     private RenderPass resowolution$openMainPass() {
         RenderTarget mainTarget = targets.main.get();
         //? if >=26.4 {
-        /*RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", RenderPassLayouts.COLOR_DEPTH, mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
+        /*RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", RenderPassLayouts.COLOR_DEPTH, Objects.requireNonNull(mainTarget.getColorTextureView()), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
         *///?} else {
-        RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", mainTarget.getColorTextureView(), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
+        RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Main", Objects.requireNonNull(mainTarget.getColorTextureView()), Optional.empty(), mainTarget.getDepthTextureView(), OptionalDouble.empty());
         //?}
         RenderSystem.bindDefaultUniforms(pass);
         //? if >=26.4 {
@@ -163,11 +167,11 @@ public class LevelRendererOpaqueDepthMixin {
     *///?} else if >=1.21 && <1.21.11 {
     /*@Inject(method = "renderLevel", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=entities"))
     *///?}
-       //? if >=1.21 && <26.3 {
-       /*private void resowolution$capturePreEntityDepth(CallbackInfo ci) {
-           EntityMotion.capturePreEntityDepth();
-       }
-       *///?}
+    //? if >=1.21 && <26.3 {
+    /*private void resowolution$capturePreEntityDepth(CallbackInfo ci) {
+        EntityMotion.capturePreEntityDepth();
+    }
+    *///?}
 
     //? if >=26.2 && <26.3 {
     /*@Inject(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeTranslucent()V"))
@@ -178,10 +182,10 @@ public class LevelRendererOpaqueDepthMixin {
     *///?} else if >=1.21 && <1.21.11 {
     /*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
     *///?}
-       //? if >=1.21 && <26.3 {
-       /*private void resowolution$captureBeforeTranslucent(CallbackInfo ci) {
-           OpaqueDepth.capture();
-       }
-       *///?}
+    //? if >=1.21 && <26.3 {
+    /*private void resowolution$captureBeforeTranslucent(CallbackInfo ci) {
+        OpaqueDepth.capture();
+    }
+    *///?}
 }
 //?}

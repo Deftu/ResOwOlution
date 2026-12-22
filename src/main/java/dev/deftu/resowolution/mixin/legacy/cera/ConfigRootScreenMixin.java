@@ -3,6 +3,7 @@ package dev.deftu.resowolution.mixin.legacy.cera;
 //? if <1.21 {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.deftu.resowolution.compat.CeraCompat;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,7 +16,7 @@ import java.nio.file.Path;
 @Mixin(targets = "com.ventooth.swansong.shader.loader.config.ConfigRootScreen", remap = false)
 public class ConfigRootScreenMixin {
     @Unique
-    private Path resowolution$configPath;
+    private @Nullable Path resowolution$configPath;
 
     @ModifyExpressionValue(
         method = "save",

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0-beta.6] - 2026-12-23
+
 ### Fixed
 
 - "Track moving entities" now works on 1.8.9 with Argentum installed.

@@ -17,6 +17,7 @@ import dev.deftu.resowolution.render.UpscaleChain
 import dev.deftu.resowolution.render.WorldScaler
 import dev.deftu.resowolution.temporal.TemporalUpscaler
 import dev.deftu.resowolution.temporal.UpscalerMode
+import dev.deftu.resowolution.temporal.VulkanAccess
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -47,6 +48,7 @@ object CeraCompat {
     private var redirected: GLFramebuffer? = null
     private var redirectedFrom = 0
     private var finalFailed = false
+    private var temporalFrame = false
     private var handMask: HandMask? = null
     private var handMaskWith = 0
     private var handMaskWithout = 0
@@ -55,7 +57,8 @@ object CeraCompat {
     val wantsOverrides: Boolean
         get() {
             val config = ResOwOlutionConfig.snapshot
-            return config.enabled && config.upscaler == UpscalerMode.TAAU
+            if (!config.enabled) return false
+            return config.upscaler == UpscalerMode.TAAU || (config.upscaler != UpscalerMode.SPATIAL && VulkanAccess.isVulkan)
         }
 
     val isEngineActive: Boolean
@@ -186,12 +189,12 @@ object CeraCompat {
     fun beginWorld(main: RenderTarget): Boolean {
         if (!frameActive) return false
         frameActive = false
-        val packTaa = packTaaState()
+        val packTaa = if (finalFailed) PackTaaState.PACK_TAA else packTaaState()
         val width = (main.width * quality).toInt()
         val height = (main.height * quality).toInt()
-        TemporalUpscaler.beginFrame(width, height, main.width, main.height, width != main.width || height != main.height, packTaa)
         val config = ResOwOlutionConfig.snapshot
-        if (!finalFailed && TemporalUpscaler.keepsFullScalePath(config.enabled, config.upscaler, packTaa, config.nativeAa)) {
+        temporalFrame = TemporalUpscaler.beginFrame(width, height, main.width, main.height, width != main.width || height != main.height, packTaa, config.nativeAa)
+        if (TemporalUpscaler.keepsFullScalePath(config.enabled, config.upscaler, packTaa, config.nativeAa)) {
             TaauUpscaler.beginFrame(width, height, main.width, main.height)
         } else {
             TaauUpscaler.deactivate()
@@ -203,7 +206,7 @@ object CeraCompat {
     @JvmStatic
     fun beginFinal(engine: Any) {
         redirected = null
-        if (!TaauUpscaler.isActive) return
+        if (!TaauUpscaler.isActive && !temporalFrame) return
         try {
             val buffers = (engine as ShaderEngineAccessor).`resowolution$getBuffers`() ?: return
             val framebuffer = CeraSurfaces.mcFramebuffer(engine)?.`resowolution$getFramebuffer`() ?: return
@@ -237,7 +240,13 @@ object CeraCompat {
             val withHand = CeraSurfaces.depthTex1(buffers).`resowolution$getTexture`().glName
             val withoutHand = CeraSurfaces.depthTex2(buffers).`resowolution$getTexture`().glName
             val depth = CeraSurfaces.depthTex0(buffers).`resowolution$getTexture`().glName
-            if (TaauUpscaler.drawFrom(target, depth, handMask(withHand, withoutHand), main)) {
+            val handMask = handMask(withHand, withoutHand)
+            val drawn = if (temporalFrame) {
+                TemporalUpscaler.evaluate(target, main, handMask, depth = depth)
+            } else {
+                TaauUpscaler.drawFrom(target, depth, handMask, main)
+            }
+            if (drawn) {
                 main.bindWrite(true)
                 return
             }

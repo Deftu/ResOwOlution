@@ -28,6 +28,12 @@ private const val VULKAN_SUPPORTED = true
 /*private const val VULKAN_SUPPORTED = false
 *///?}
 
+//? if >=1.21 && <1.21.11 {
+/*private const val POLYDIUM_VULKAN = false
+*///?} else {
+private const val POLYDIUM_VULKAN = true
+//?}
+
 object StatusReporter {
     // OneConfig's info card reads description and type through toString() while composing; Compose state
     // makes it recompose when the text changes. The first tick fills it in, once a language is loaded.
@@ -122,6 +128,7 @@ object StatusReporter {
                     maxScale = Math.round(config.maxScale),
                     targetFps = Math.round(config.targetFps),
                     vulkanSupported = VULKAN_SUPPORTED,
+                    polydiumVulkan = POLYDIUM_VULKAN,
                     dlssAddonInstalled = DlssAddon.installed,
                 ),
             )

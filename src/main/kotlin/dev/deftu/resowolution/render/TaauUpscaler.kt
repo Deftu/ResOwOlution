@@ -11,11 +11,7 @@ import net.minecraft.client.Minecraft
 //? if >=1.21 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
-/*import dev.deftu.resowolution.temporal.TaauMath
-import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.platform.GlStateManager
-import org.lwjgl.BufferUtils
-import org.lwjgl.opengl.GL11
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 *///?}
 
 //? if =1.21.11 {
@@ -225,13 +221,7 @@ object TaauUpscaler {
     }
 
     //? if <1.21 {
-    /*private const val NEAR = 0.05f
-
-    private val projection = FloatArray(16)
-    private val modelView = FloatArray(16)
-    private val matrixBuffer = BufferUtils.createFloatBuffer(16)
-
-    val depthTextureId: Int
+    /*val depthTextureId: Int
         get() = GlUpscaler.sceneDepthTexture
 
     @JvmStatic
@@ -243,34 +233,5 @@ object TaauUpscaler {
         objectMotion: ObjectMotion? = null,
         config: ConfigSnapshot = ResOwOlutionConfig.snapshot,
     ): Boolean = draw(scaled, main, config, handMask, null, objectMotion, depth)
-
-    @JvmStatic
-    fun applyJitter() {
-        if (isActive) GlStateManager.translatef(session.jitterNdcX, session.jitterNdcY, 0f)
-    }
-
-    @JvmStatic
-    fun captureCamera(tickDelta: Float, far: Float) {
-        if (!isActive) return
-        val camera = Minecraft.getInstance().cameraEntity ?: return
-        readMatrix(GL11.GL_PROJECTION_MATRIX, projection)
-        readMatrix(GL11.GL_MODELVIEW_MATRIX, modelView)
-        TaauMath.removeJitter(projection, session.jitterNdcX, session.jitterNdcY)
-        TemporalFrame.record(
-            projection,
-            modelView,
-            camera.xo + (camera.x - camera.xo) * tickDelta,
-            camera.yo + (camera.y - camera.yo) * tickDelta,
-            camera.zo + (camera.z - camera.zo) * tickDelta,
-            NEAR,
-            far,
-        )
-    }
-
-    private fun readMatrix(name: Int, out: FloatArray) {
-        matrixBuffer.clear()
-        GlStateManager.getFloat(name, matrixBuffer)
-        matrixBuffer.get(out)
-    }
     *///?}
 }

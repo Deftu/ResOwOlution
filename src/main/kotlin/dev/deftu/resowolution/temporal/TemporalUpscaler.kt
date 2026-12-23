@@ -13,9 +13,10 @@ import dev.deftu.resowolution.util.Translations
 import com.mojang.blaze3d.pipeline.RenderTarget
 //?} else {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
+import dev.deftu.resowolution.render.GlUpscaler
 *///?}
 
-//? if >=1.21.11 {
+//? if >=1.21.11 || <1.21 {
 import net.minecraft.client.Minecraft
 //?}
 
@@ -449,11 +450,27 @@ object TemporalUpscaler {
     }
 
     @JvmStatic
-    fun evaluate(scaled: RenderTarget, main: RenderTarget, handMask: HandMask? = null, reactive: ReactiveMask? = null, objectMotion: ObjectMotion? = null): Boolean {
+    fun evaluate(
+        scaled: RenderTarget,
+        main: RenderTarget,
+        handMask: HandMask? = null,
+        reactive: ReactiveMask? = null,
+        objectMotion: ObjectMotion? = null,
+        //? if <1.21 {
+        /*depth: Int = GlUpscaler.sceneDepthTexture,
+        *///?}
+    ): Boolean {
         if (!frameActive) return false
         frameActive = false
 
-        if (!putImages(scaled, main, handMask, reactive, objectMotion)) {
+        //? if >=1.21.11 {
+        val put = TemporalImages.put(images, imageInfo, scaled, main, handMask, reactive, objectMotion)
+        //?} else if >=1.21 {
+        /*val put = false
+        *///?} else {
+        /*val put = TemporalImages.put(images, imageInfo, scaled, main, handMask, reactive, objectMotion, depth)
+        *///?}
+        if (!put) {
             fail(Translations.get("resowolution.temporal.error.not_vulkan_images"))
             deactivate()
             return false
@@ -490,7 +507,7 @@ object TemporalUpscaler {
     private fun nativeError(): String = NativeBridge.lastError().ifBlank { Translations.get("resowolution.temporal.error.no_details") }
 
     private fun closeViews() {
-        //? if >=1.21.11 {
+        //? if >=1.21.11 || <1.21 {
         TemporalImages.close()
         //?}
     }
@@ -505,16 +522,13 @@ object TemporalUpscaler {
         /*val position = minecraft.gameRenderer.mainCamera.position()
         *///?}
         return resetTracker.shouldReset(contextChanged, level, level?.dimension(), position.x, position.y, position.z)
-        //?} else {
+        //?} else if >=1.21 {
         /*return true
-        *///?}
-    }
-
-    private fun putImages(scaled: RenderTarget, main: RenderTarget, handMask: HandMask?, reactive: ReactiveMask?, objectMotion: ObjectMotion?): Boolean {
-        //? if >=1.21.11 {
-        return TemporalImages.put(images, imageInfo, scaled, main, handMask, reactive, objectMotion)
-        //?} else {
-        /*return false
+        *///?} else {
+        /*val minecraft = Minecraft.getInstance()
+        val level = minecraft.level
+        val camera = minecraft.cameraEntity ?: return true
+        return resetTracker.shouldReset(contextChanged, level, level?.dimension?.id, camera.x, camera.y, camera.z)
         *///?}
     }
 }

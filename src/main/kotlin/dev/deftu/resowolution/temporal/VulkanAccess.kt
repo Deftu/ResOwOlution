@@ -5,6 +5,8 @@ import dev.deftu.resowolution.ResOwOlution
 //? if >=1.21.11 && <26.2 {
 /*import dev.deftu.resowolution.temporal.polydium.PolydiumVulkan
 import net.fabricmc.loader.api.FabricLoader
+*///?} else if <1.21 {
+/*import dev.deftu.resowolution.temporal.polydium.PolydiumLegacyVulkan
 *///?}
 
 //? if =1.21.11 {
@@ -17,6 +19,9 @@ object VulkanAccess {
 
     //? if >=1.21.11 && <26.2 {
     /*private val polydiumLoaded = FabricLoader.getInstance().isModLoaded("polydium")
+    *///?} else if <1.21 {
+    /*// Polydium has no Vulkan renderer on 1.8.9 before 1.5.0.
+    private val polydiumLoaded = VulkanAccess::class.java.getResource("/org/polyfrost/polydium/api/PolydiumVulkan.class") != null
     *///?}
 
     @Volatile
@@ -65,8 +70,10 @@ object VulkanAccess {
         /^if (VulkanModTargets.isLoaded && VulkanModVulkan.isActive) return VulkanModVulkan
         ^///?}
         return null
-        *///?} else {
+        *///?} else if >=1.21 {
         /*return null
+        *///?} else {
+        /*return if (polydiumLoaded && PolydiumLegacyVulkan.isActive) PolydiumLegacyVulkan else null
         *///?}
     }
 

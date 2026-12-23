@@ -6,10 +6,6 @@ class TaauSession {
     private var handMask = false
 
     val reprojection = FloatArray(16)
-    var jitterNdcX = 0f
-        private set
-    var jitterNdcY = 0f
-        private set
     var isActive = false
         private set
     val historyWeight: Float
@@ -19,9 +15,6 @@ class TaauSession {
         TemporalFrame.configure(renderWidth, renderHeight, displayWidth, displayHeight)
         TemporalFrame.jitterEnabled = true
         TemporalFrame.beginFrame()
-        val jitter = TemporalFrame.jitterPixels
-        jitterNdcX = TaauMath.jitterNdc(jitter.x, renderWidth)
-        jitterNdcY = TaauMath.jitterNdc(jitter.y, renderHeight)
 
         if (history.shouldReset(renderWidth, renderHeight, displayWidth, displayHeight, level, dimension, x, y, z)) {
             reset = true

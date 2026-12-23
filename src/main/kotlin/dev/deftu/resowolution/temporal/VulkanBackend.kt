@@ -26,7 +26,9 @@ interface VulkanBackend {
     fun image(texture: GpuTexture?, view: GpuTextureView?, out: VulkanImage): Boolean
 
     fun outputImage(target: RenderTarget, out: VulkanImage): Boolean = image(target.colorTexture, target.colorTextureView, out)
-    //?}
+    //?} else if <1.21 {
+    /*fun image(texture: Int, out: VulkanImage): Boolean
+    *///?}
 
     companion object {
         const val NOT_RECORDED = Int.MIN_VALUE

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- AMD FSR, Intel XeSS and NVIDIA DLSS on 1.8.9, with Polydium 1.5.0 or newer and its Vulkan renderer. They work with Cera shader packs too.
+
 ## [0.1.0-beta.6] - 2026-12-23
 
 ### Fixed

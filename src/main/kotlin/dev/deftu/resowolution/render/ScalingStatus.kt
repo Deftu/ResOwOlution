@@ -10,6 +10,8 @@ object ScalingStatus {
         val key = when {
             facts.vulkanSupported && addon -> "resowolution.status.needs_vulkan.switch_addon"
             facts.vulkanSupported -> "resowolution.status.needs_vulkan.switch"
+            facts.polydiumVulkan && addon -> "resowolution.status.needs_vulkan.polydium_addon"
+            facts.polydiumVulkan -> "resowolution.status.needs_vulkan.polydium"
             addon -> "resowolution.status.needs_vulkan.version_addon"
             else -> "resowolution.status.needs_vulkan.version"
         }
@@ -73,47 +75,58 @@ object ScalingStatus {
         val cantRun = Translations.get("resowolution.status.cant_run", name)
         return when (facts.temporal) {
             TemporalStatus.ACTIVE -> working(facts, name)
+
             TemporalStatus.OFF -> StatusReport(
                 Translations.get("resowolution.status.starting", name),
                 Translations.get("resowolution.status.checking", fallback(facts, untilThen = true)),
                 StatusKind.WAITING,
                 null,
             )
+
             TemporalStatus.UNSCALED -> StatusReport(
                 Translations.get("resowolution.status.not_scaling.heading"),
                 Translations.get("resowolution.status.vendor_unscaled", name),
                 StatusKind.IDLE,
                 null,
             )
+
             TemporalStatus.DOWNLOAD_NOT_APPROVED -> blocked(
                 Blocker.DOWNLOAD_NOT_APPROVED,
                 Translations.get("resowolution.status.download_not_approved.heading", name),
                 Translations.get("resowolution.status.download_not_approved", name, vendor(facts.upscaler), fallback(facts, untilThen = true)),
             )
+
             TemporalStatus.DOWNLOAD_NEEDED, TemporalStatus.DOWNLOADING -> StatusReport(
                 Translations.get("resowolution.status.downloading.heading", name),
                 Translations.get("resowolution.status.downloading", vendor(facts.upscaler), fallback(facts, untilThen = true)),
                 StatusKind.WAITING,
                 null,
             )
+
             TemporalStatus.NEEDS_VULKAN -> blocked(Blocker.NEEDS_VULKAN, cantRun, needsVulkan(facts, name, instead))
+
             TemporalStatus.UNSUPPORTED -> blocked(
                 Blocker.UNSUPPORTED,
                 cantRun,
                 Translations.get("resowolution.status.unsupported", name, instead, UpscalerMode.TAAU.displayName),
             )
+
             TemporalStatus.ADDON_NEEDED -> blocked(Blocker.ADDON_NEEDED, cantRun, Translations.get("resowolution.status.addon_needed", name, instead))
+
             TemporalStatus.DOWNLOAD_FAILED -> blocked(
                 Blocker.DOWNLOAD_FAILED,
                 Translations.get("resowolution.status.download_failed.heading", name),
                 Translations.get("resowolution.status.download_failed", name, instead),
             )
+
             TemporalStatus.RESTART_NEEDED -> blocked(
                 Blocker.RESTART_NEEDED,
                 Translations.get("resowolution.status.restart_needed.heading"),
                 Translations.get("resowolution.status.restart_needed", name, fallback(facts, untilThen = true)),
             )
+
             TemporalStatus.PACK_TAA -> packTaa(facts, name)
+
             TemporalStatus.FAILED -> StatusReport(
                 Translations.get("resowolution.status.stopped", name),
                 Translations.get("resowolution.status.vendor_stopped", name, instead),

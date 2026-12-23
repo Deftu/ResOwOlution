@@ -1,6 +1,6 @@
 package dev.deftu.resowolution.temporal
 
-//? if >=1.21.11 {
+//? if >=1.21.11 || <1.21 {
 import dev.deftu.resowolution.ResOwOlution
 import org.lwjgl.vulkan.VK
 import org.lwjgl.vulkan.VkDeviceCreateInfo

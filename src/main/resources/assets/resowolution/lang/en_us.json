@@ -104,6 +104,8 @@
   "resowolution.status.download_not_approved.heading": "%s needs a download",
   "resowolution.status.download_not_approved": "ResOwOlution doesn't come with the %1$s files. Click Download under the upscaler setting to get them from %2$s. Until then, %3$s.",
   "resowolution.status.needs_vulkan.switch": "%1$s needs the Vulkan renderer, so %2$s. Switch to Vulkan in Video Settings or pick %3$s.",
+  "resowolution.status.needs_vulkan.polydium": "%1$s needs a Vulkan renderer, so %2$s. Install Polydium and switch it to Vulkan, or pick %3$s.",
+  "resowolution.status.needs_vulkan.polydium_addon": "%1$s needs a Vulkan renderer, so %2$s. Install Polydium and switch it to Vulkan, or pick %3$s. It also needs the ResOwOlution DLSS add-on.",
   "resowolution.status.needs_vulkan.version": "%1$s only runs on Minecraft 26.2 and newer with the Vulkan renderer, so %2$s. Pick %3$s for smooth edges on this version.",
   "resowolution.status.needs_vulkan.switch_addon": "%1$s needs the Vulkan renderer, so %2$s. Switch to Vulkan in Video Settings or pick %3$s. It also needs the ResOwOlution DLSS add-on.",
   "resowolution.status.needs_vulkan.version_addon": "%1$s only runs on Minecraft 26.2 and newer with the Vulkan renderer, so %2$s. Pick %3$s for smooth edges on this version. It also needs the ResOwOlution DLSS add-on.",

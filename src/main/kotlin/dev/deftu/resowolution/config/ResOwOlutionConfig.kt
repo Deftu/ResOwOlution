@@ -16,6 +16,8 @@ import dev.deftu.resowolution.temporal.UpscalerMode
 import org.polyfrost.oneconfig.api.config.v1.KtConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
+import org.polyfrost.oneconfig.api.platform.v1.DesktopHelper
+import java.net.URI
 
 object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAME, Category.QOL, "/assets/resowolution/resowolution.svg") {
     // OneConfig translates titles, descriptions, groups and dropdown entries that are translation keys
@@ -28,6 +30,7 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
     private const val DYNAMIC = "resowolution.config.subcategory.dynamic_resolution"
     private const val INTERFACE = "resowolution.config.category.interface"
     private const val GUI_SCALE = "resowolution.config.subcategory.gui_scale"
+    private const val SUPPORT = "resowolution.config.category.support"
 
     var enabled by masterToggle()
 
@@ -221,6 +224,46 @@ object ResOwOlutionConfig : KtConfig("${ResOwOlution.ID}.json", ResOwOlution.NAM
         max = 8f,
         step = 0.05f,
     )
+
+    val openDiscord by button(
+        name = "resowolution.config.discord.title",
+        text = "resowolution.config.discord.button",
+        description = "resowolution.config.discord.description",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/discord")) }
+
+    val reportBug by button(
+        name = "resowolution.config.issues.title",
+        text = "resowolution.config.issues.button",
+        description = "resowolution.config.issues.description",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://github.com/Deftu/ResOwOlution/issues")) }
+
+    val copyDebugInfo by button(
+        name = "resowolution.config.debug_info.title",
+        text = "resowolution.config.debug_info.button",
+        description = "resowolution.config.debug_info.description",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DebugInfo.copy() }
+
+    val openKofi by button(
+        name = "resowolution.config.kofi.title",
+        text = "resowolution.config.kofi.button",
+        description = "resowolution.config.kofi.description",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/kofi")) }
+
+    val moreMods by button(
+        name = "resowolution.config.more_mods.title",
+        text = "resowolution.config.more_mods.button",
+        description = "resowolution.config.more_mods.description",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DesktopHelper.browse(URI("https://go.deftu.dev/modrinth")) }
 
     var integratedGpuDefaultsApplied by Provider(false, null, null, null, null, Boolean::class.javaObjectType, Visualizer.SwitchVisualizer()) {
         addMetadata("hidden", true)

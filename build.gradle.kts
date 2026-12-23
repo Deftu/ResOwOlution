@@ -16,6 +16,7 @@ polyfrost {
         optionalMixins(
             "resowolution.iris.mixins.json",
             "resowolution.cera.mixins.json",
+            "resowolution.argentum.mixins.json",
             "resowolution.polydium.mixins.json",
             "resowolution.vulkanmod.mixins.json",
         )

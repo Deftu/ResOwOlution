@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "compatibilityLevel": "${java}",
+  "minVersion": "0.8",
+  "package": "dev.deftu.resowolution.mixin.legacy.argentum",
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

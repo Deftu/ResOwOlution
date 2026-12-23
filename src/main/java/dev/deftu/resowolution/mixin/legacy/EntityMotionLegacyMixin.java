@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(LevelRenderer.class)
+// Argentum draws entities from the same injection point as the pre-entity depth copy, which has to run first.
+@Mixin(value = LevelRenderer.class, priority = 900)
 public class EntityMotionLegacyMixin {
     @Inject(method = "renderEntities", at = @At("HEAD"))
     private void resowolution$beginEntityCapture(Entity camera, Frustum culler, float tickDelta, CallbackInfo ci) {

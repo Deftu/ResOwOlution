@@ -79,7 +79,7 @@ internal object GpuEntityMotionPass {
     private var referenceView: GpuTextureView? = null
     private var depthView: GpuTextureView? = null
     private var sceneColorView: GpuTextureView? = null
-    private lateinit var std140: Std140Builder
+    private var std140: Std140Builder? = null
 
     internal val available: Boolean
         //? if =1.21.11 {
@@ -115,6 +115,7 @@ internal object GpuEntityMotionPass {
         mapInfo(buffer) {
             std140 = Std140Builder.intoBuffer(it)
             writeInfo(width, height, records, entities, nameTags, reactive)
+            std140 = null
         }
     }
 
@@ -143,29 +144,30 @@ internal object GpuEntityMotionPass {
     }
 
     internal fun putMatrix(values: FloatArray) {
-        std140.putMat4f(matrix.set(values))
+        checkNotNull(std140).putMat4f(matrix.set(values))
     }
 
     internal fun putVec2(x: Float, y: Float) {
-        std140.putVec2(x, y)
+        checkNotNull(std140).putVec2(x, y)
     }
 
     internal fun putInt(value: Int) {
-        std140.putInt(value)
+        checkNotNull(std140).putInt(value)
     }
 
     internal fun putVec4(x: Float, y: Float, z: Float, w: Float) {
-        std140.putVec4(x, y, z, w)
+        checkNotNull(std140).putVec4(x, y, z, w)
     }
 
     internal fun putFloat(value: Float) {
-        std140.putFloat(value)
+        checkNotNull(std140).putFloat(value)
     }
 
     internal fun putRecords(records: FloatArray, drawn: Int) {
+        val builder = checkNotNull(std140)
         for (i in 0 until drawn * 3) {
             val base = i * 4
-            std140.putVec4(records[base], records[base + 1], records[base + 2], records[base + 3])
+            builder.putVec4(records[base], records[base + 1], records[base + 2], records[base + 3])
         }
     }
 

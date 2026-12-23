@@ -4,6 +4,7 @@ import dev.deftu.resowolution.ResOwOlution
 import dev.deftu.resowolution.compat.iris.IrisPackOptions
 import dev.deftu.resowolution.compat.iris.PackOptionSet
 import dev.deftu.resowolution.compat.iris.PackOverrides
+import dev.deftu.resowolution.compat.iris.PackSources
 import dev.deftu.resowolution.config.ResOwOlutionConfig
 import dev.deftu.resowolution.render.HandMask
 import dev.deftu.resowolution.render.ReactiveMask
@@ -43,13 +44,16 @@ object IrisCompat {
 
     private var reloadRequestedFor: Boolean? = null
 
-    private val wantsOverrides: Boolean
+    @JvmStatic
+    val wantsOverrides: Boolean
         get() {
             val config = ResOwOlutionConfig.snapshot
             if (!config.enabled) return false
             return when (config.upscaler) {
                 UpscalerMode.SPATIAL -> false
+
                 UpscalerMode.TAAU -> true
+
                 //? if >=26.2 {
                 else -> VulkanAccess.isVulkan
                 //?} else {
@@ -57,6 +61,10 @@ object IrisCompat {
                 *///?}
             }
         }
+
+    @JvmStatic
+    val skippedPrograms: Set<String>
+        get() = overrides?.skippedPrograms ?: emptySet()
 
     @JvmStatic
     fun packTaaState(): PackTaaState {
@@ -99,8 +107,8 @@ object IrisCompat {
     }
 
     @JvmStatic
-    fun forcePackOptions(booleanOptions: Set<String>, stringOptions: Map<String, List<String>>, values: Map<String, String>): Map<String, String> {
-        val resolved = IrisPackOptions.resolve(PackOptionSet(booleanOptions, stringOptions), values, wantsOverrides)
+    fun forcePackOptions(options: PackOptionSet, values: Map<String, String>, sources: PackSources): Map<String, String> {
+        val resolved = IrisPackOptions.resolve(options, values, sources, wantsOverrides)
         overrides = resolved
         userValuesSaved = false
         reloadRequestedFor = null

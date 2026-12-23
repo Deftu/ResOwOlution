@@ -7,6 +7,7 @@ class PackOverrides(
     val state: PackTaaState,
     val wanted: Boolean,
     private val userValues: Map<String, String?>,
+    val skippedPrograms: Set<String> = emptySet(),
 ) {
     fun restoreUserValues(properties: MutableMap<Any, Any>) {
         for ((name, value) in userValues) {

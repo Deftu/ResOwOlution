@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Shader packs can check for `RESOWOLUTION_TEMPORAL` to turn off their own TAA while a ResOwOlution temporal upscaler runs. The README explains how.
+
+### Fixed
+
+- Shadows in Complementary r5.8.1 and newer stay soft with a temporal upscaler on. They used to turn blocky because turning off the pack's TAA also turned off its soft shadow filter.
+
 ## [0.1.0-beta.4] - 2026-12-21
 
 ### Changed

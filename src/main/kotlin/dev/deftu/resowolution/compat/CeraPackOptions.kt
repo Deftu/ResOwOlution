@@ -2,18 +2,19 @@ package dev.deftu.resowolution.compat
 
 import dev.deftu.resowolution.compat.iris.IrisPackOptions
 import dev.deftu.resowolution.compat.iris.PackOptionSet
+import dev.deftu.resowolution.compat.iris.PackSources
 
 object CeraPackOptions {
     private val TOGGLE = listOf("false", "true")
 
-    fun resolve(options: List<CeraOptionInfo>, wanted: Boolean): CeraPackResolution {
+    fun resolve(options: List<CeraOptionInfo>, sources: PackSources, wanted: Boolean): CeraPackResolution {
         val byName = LinkedHashMap<String, CeraOptionInfo>()
         for (option in options) byName[option.name] = option
 
         val booleans = byName.values.filter { it.values == TOGGLE }.mapTo(HashSet()) { it.name }
         val strings = byName.values.filter { it.values != TOGGLE }.associate { it.name to it.values }
         val values = byName.values.filter { !it.isDefault }.mapNotNull { option -> option.value?.let { option.name to it } }.toMap()
-        val overrides = IrisPackOptions.resolve(PackOptionSet(booleans, strings), values, wanted)
+        val overrides = IrisPackOptions.resolve(PackOptionSet(booleans, strings), values, sources, wanted)
         val assignments = overrides.values.filter { (name, value) -> byName[name]?.let { it.value != value } == true }
         return CeraPackResolution(overrides, assignments)
     }

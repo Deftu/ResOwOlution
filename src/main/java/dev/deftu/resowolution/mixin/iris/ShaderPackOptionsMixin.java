@@ -1,7 +1,11 @@
 package dev.deftu.resowolution.mixin.iris;
 
 //? if >=1.21 {
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.deftu.resowolution.compat.IrisCompat;
+import dev.deftu.resowolution.compat.iris.IrisPackSources;
+import dev.deftu.resowolution.compat.iris.PackOptionSet;
+import net.irisshaders.iris.shaderpack.include.IncludeGraph;
 import net.irisshaders.iris.shaderpack.option.MergedStringOption;
 import net.irisshaders.iris.shaderpack.option.OptionSet;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,13 +29,14 @@ public class ShaderPackOptionsMixin {
             index = 1,
             remap = false
     )
-    private Map<String, String> resowolution$forceOptions(OptionSet options, Map<String, String> values) {
+    private Map<String, String> resowolution$forceOptions(OptionSet options, Map<String, String> values, @Local(argsOnly = true) IncludeGraph graph) {
         Map<String, List<String>> stringOptions = new HashMap<>();
         for (Map.Entry<String, MergedStringOption> entry : options.getStringOptions().entrySet()) {
             stringOptions.put(entry.getKey(), entry.getValue().getOption().getAllowedValues());
         }
 
-        return IrisCompat.forcePackOptions(options.getBooleanOptions().keySet(), stringOptions, values);
+        PackOptionSet packOptions = new PackOptionSet(options.getBooleanOptions().keySet(), stringOptions);
+        return IrisCompat.forcePackOptions(packOptions, values, IrisPackSources.read(graph));
     }
 }
 //?}

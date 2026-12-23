@@ -19,13 +19,23 @@ object IrisPackOptions {
 
     private val taaFallbackOptions = listOf("TAA_MODE")
 
+    private val taaJitterOptions = listOf("TAA_JITTER")
+
     private val motionBlurOptions = mapOf(
         "MOTION_BLUR" to OFF,
         "MOTION_BLURRING" to OFF,
         "MOTION_BLUR_EFFECT" to "-1",
     )
 
-    fun resolve(options: PackOptionSet, values: Map<String, String>, wanted: Boolean): PackOverrides {
+    fun resolve(options: PackOptionSet, values: Map<String, String>, sources: PackSources, wanted: Boolean): PackOverrides {
+        if (wanted) {
+            if (sources.supportsMacro) return force(options, values, emptyMap(), PackTaaState.NO_TAA)
+
+            val jitterOff = offValues(options, taaJitterOptions)
+            val taaPrograms = if (jitterOff.isEmpty()) emptySet() else sources.taaPrograms()
+            if (taaPrograms.isNotEmpty()) return force(options, values, jitterOff, PackTaaState.FORCED_OFF, taaPrograms)
+        }
+
         val taa = offValues(options, taaOptions).ifEmpty { offValues(options, taaFallbackOptions) }
         val state = when {
             !options.hasTaaLookingOption() -> PackTaaState.NO_TAA
@@ -37,12 +47,23 @@ object IrisPackOptions {
             return PackOverrides(values, state, wanted, emptyMap())
         }
 
+        return force(options, values, taa, state)
+    }
+
+    private fun force(
+        options: PackOptionSet,
+        values: Map<String, String>,
+        taa: Map<String, String>,
+        state: PackTaaState,
+        skippedPrograms: Set<String> = emptySet(),
+    ): PackOverrides {
         val forced = taa + motionBlurOptions.mapNotNull { (name, value) -> options.offValue(name, value)?.let { name to it } }
         return PackOverrides(
             values = values + forced,
             state = state,
             wanted = true,
             userValues = forced.keys.associateWith { values[it] },
+            skippedPrograms = skippedPrograms,
         )
     }
 

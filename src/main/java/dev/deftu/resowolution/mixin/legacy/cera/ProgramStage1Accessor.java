@@ -9,6 +9,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Pseudo
 @Mixin(targets = "com.ventooth.swansong.shader.loader.ShaderLoader$ProgramStage1", remap = false)
 public interface ProgramStage1Accessor {
+    @Accessor(value = "path", remap = false)
+    String resowolution$getPath();
+
     @Accessor(value = "vert", remap = false)
     ShaderPreprocessor.PreprocessorStage1Suspend resowolution$getVert();
 

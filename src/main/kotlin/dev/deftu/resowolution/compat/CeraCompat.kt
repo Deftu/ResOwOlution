@@ -3,6 +3,7 @@ package dev.deftu.resowolution.compat
 //? if <1.21 {
 /*import com.ventooth.swansong.gl.GLFramebuffer
 import dev.deftu.resowolution.ResOwOlution
+import dev.deftu.resowolution.compat.iris.PackSources
 import dev.deftu.resowolution.config.ResOwOlutionConfig
 import dev.deftu.resowolution.mixin.legacy.cera.PreprocessorStage1SuspendAccessor
 import dev.deftu.resowolution.mixin.legacy.cera.ProgramStage1Accessor
@@ -50,7 +51,8 @@ object CeraCompat {
     private var handMaskWith = 0
     private var handMaskWithout = 0
 
-    private val wantsOverrides: Boolean
+    @JvmStatic
+    val wantsOverrides: Boolean
         get() {
             val config = ResOwOlutionConfig.snapshot
             return config.enabled && config.upscaler == UpscalerMode.TAAU
@@ -113,10 +115,11 @@ object CeraCompat {
     }
 
     @JvmStatic
-    fun onOptionsParsed(loader: Any, mainPack: Boolean) {
+    fun onOptionsParsed(loader: Any, mainPack: Boolean): Set<String> {
         val resolved = try {
-            val options = defines(loader as ShaderLoaderAccessor)
-            CeraPackOptions.resolve(options.map { it.info }, wantsOverrides).also { resolved ->
+            val programs = programs(loader as ShaderLoaderAccessor)
+            val options = defines(programs)
+            CeraPackOptions.resolve(options.map { it.info }, sources(programs), wantsOverrides).also { resolved ->
                 for (option in options) {
                     resolved.assignments[option.info.name]?.let(option::select)
                 }
@@ -124,20 +127,44 @@ object CeraCompat {
         } catch (e: RuntimeException) {
             ResOwOlution.LOGGER.warn("Couldn't read the shader pack options from Cera, so ResOwOlution TAA stays off with this pack", e)
             if (mainPack) resolution = null
-            return
+            return emptySet()
         }
 
         if (mainPack) {
             resolution = resolved
             reloadGate.reset()
         }
+
+        return resolved.overrides.skippedPrograms
     }
 
-    private fun defines(loader: ShaderLoaderAccessor): List<CeraOption> {
-        val result = ArrayList<CeraOption>()
-        val programs = loader.`resowolution$getStage1`() ?: return result
+    private fun programs(loader: ShaderLoaderAccessor): List<ProgramStage1Accessor> =
+        loader.`resowolution$getStage1`()?.filterIsInstance<ProgramStage1Accessor>() ?: emptyList()
+
+    private fun sources(programs: List<ProgramStage1Accessor>): PackSources {
+        val used = HashMap<String, MutableSet<String>>()
+        val files = HashMap<String, MutableList<String>>()
         for (program in programs) {
-            if (program !is ProgramStage1Accessor) continue
+            val includes = used.getOrPut(program.`resowolution$getPath`(), ::HashSet)
+            for (stage in arrayOf<Any?>(program.`resowolution$getVert`(), program.`resowolution$getGeom`(), program.`resowolution$getFrag`())) {
+                val accessor = stage as? PreprocessorStage1SuspendAccessor ?: continue
+                // Index 0 is Cera's own code and index 1 is the program's file.
+                val paths = accessor.`resowolution$getMeta`().fileNameIndices
+                includes += paths.drop(2)
+                val unread = paths.filterTo(HashSet()) { it !in files }
+                for (line in accessor.`resowolution$getRawCode`()) {
+                    val path = paths[line.file()]
+                    if (path in unread) files.getOrPut(path, ::ArrayList) += line.text()
+                }
+            }
+        }
+
+        return PackSources(used, files)
+    }
+
+    private fun defines(programs: List<ProgramStage1Accessor>): List<CeraOption> {
+        val result = ArrayList<CeraOption>()
+        for (program in programs) {
             addDefines(program.`resowolution$getVert`(), result)
             addDefines(program.`resowolution$getGeom`(), result)
             addDefines(program.`resowolution$getFrag`(), result)

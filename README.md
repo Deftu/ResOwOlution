@@ -43,6 +43,17 @@ Temporal upscalers reuse detail from past frames, so a lower render scale still 
 
 With an Iris shader pack on, ResOwOlution turns off the pack's own TAA and motion blur while a temporal upscaler runs, without changing your saved pack settings. This works with BSL, Complementary and many other packs. On 1.8.9 the same goes for Cera shader packs.
 
+#### For shader pack authors
+ResOwOlution defines `RESOWOLUTION_TEMPORAL` in your shaders and `shaders.properties` while one of its temporal upscalers is selected and can run on the current renderer. When it's defined, skip your TAA pass and your camera jitter, and leave everything else on:
+
+```glsl
+#if defined TAA && !defined RESOWOLUTION_TEMPORAL
+    DoTAA(color);
+#endif
+```
+
+ResOwOlution jitters the projection matrix and blends frames after your final pass, so noise that changes every frame still gets smoothed out. You don't need to write motion vectors. If any program in your pack checks for the macro, ResOwOlution leaves your TAA options alone and only turns off motion blur.
+
 ## Requirements
 - Fabric Loader, or Ornithe on 1.8.9
 - [OneConfig][oneconfig]

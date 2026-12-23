@@ -205,15 +205,17 @@ object CeraCompat {
         redirected = null
         if (!TaauUpscaler.isActive) return
         try {
-            val accessor = engine as ShaderEngineAccessor
-            val depth = accessor.`resowolution$getBuffers`()?.depthTex0 ?: return
-            val framebuffer = accessor.`resowolution$getMcFramebuffer`()?.framebuffer ?: return
-            val target = finalTarget(depth.width(), depth.height())
+            val buffers = (engine as ShaderEngineAccessor).`resowolution$getBuffers`() ?: return
+            val framebuffer = CeraSurfaces.mcFramebuffer(engine)?.`resowolution$getFramebuffer`() ?: return
+            val depth = CeraSurfaces.depthTex0(buffers)
+            val target = finalTarget(depth.`resowolution$getWidth`(), depth.`resowolution$getHeight`())
             redirectedFrom = framebuffer.glName
             framebuffer.glName = target.frameBufferId
             redirected = framebuffer
             target.bindWrite(true)
         } catch (e: RuntimeException) {
+            disableFinal(e)
+        } catch (e: LinkageError) {
             disableFinal(e)
         }
     }
@@ -232,8 +234,10 @@ object CeraCompat {
         try {
             framebuffer.glName = redirectedFrom
             val buffers = (engine as ShaderEngineAccessor).`resowolution$getBuffers`()
-            val handMask = handMask(buffers.depthTex1.glName(), buffers.depthTex2.glName())
-            if (TaauUpscaler.drawFrom(target, buffers.depthTex0.glName(), handMask, main)) {
+            val withHand = CeraSurfaces.depthTex1(buffers).`resowolution$getTexture`().glName
+            val withoutHand = CeraSurfaces.depthTex2(buffers).`resowolution$getTexture`().glName
+            val depth = CeraSurfaces.depthTex0(buffers).`resowolution$getTexture`().glName
+            if (TaauUpscaler.drawFrom(target, depth, handMask(withHand, withoutHand), main)) {
                 main.bindWrite(true)
                 return
             }
@@ -267,7 +271,7 @@ object CeraCompat {
         return existing
     }
 
-    private fun disableFinal(e: Exception) {
+    private fun disableFinal(e: Throwable) {
         ResOwOlution.LOGGER.error("Couldn't run ResOwOlution TAA after the Cera shader pack, so it stays off until the game restarts", e)
         finalFailed = true
         TaauUpscaler.deactivate()

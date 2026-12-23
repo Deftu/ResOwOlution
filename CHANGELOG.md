@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The game no longer crashes when a shader pack is on with Cera 1.3.2.
 - Shadows in Complementary r5.8.1 and newer stay soft with a temporal upscaler on. They used to turn blocky because turning off the pack's TAA also turned off its soft shadow filter.
 
 ## [0.1.0-beta.4] - 2026-12-21

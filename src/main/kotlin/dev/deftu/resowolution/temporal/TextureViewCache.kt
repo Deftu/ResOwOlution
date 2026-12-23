@@ -10,11 +10,15 @@ import com.mojang.renderpearl.api.textures.GpuTextureView
 /*import com.mojang.blaze3d.textures.GpuTexture
 import com.mojang.blaze3d.textures.GpuTextureView
 *///?}
+//?}
 
+//? if >=1.21.11 || <1.21 {
 // Owns the view, which must be closed when the texture changes or the cache closes.
 internal class TextureViewCache {
-    private var view: GpuTextureView? = null
     private val holder = VulkanImage()
+
+    //? if >=1.21.11 {
+    private var view: GpuTextureView? = null
 
     fun image(backend: VulkanBackend, texture: GpuTexture?): VulkanImage? {
         if (texture == null || texture.isClosed) {
@@ -36,5 +40,10 @@ internal class TextureViewCache {
         view?.close()
         view = null
     }
+    //?} else {
+    /*fun image(backend: VulkanBackend, texture: Int): VulkanImage? = if (texture != 0 && backend.image(texture, holder)) holder else null
+
+    fun close() = Unit
+    *///?}
 }
 //?}

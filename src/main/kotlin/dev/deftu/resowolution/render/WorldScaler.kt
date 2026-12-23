@@ -136,6 +136,9 @@ object WorldScaler {
         }
 
         temporalFrame = TemporalUpscaler.beginFrame(width, height, main.width, main.height, scale != 1f, packTaa, nativeAa)
+        //? if <1.21 {
+        /*if (temporalFrame) GlUpscaler.attachSceneDepth(scaledTarget)
+        *///?}
         taauFrame = beginTaau(scaledTarget, main, packTaa, config)
         OpaqueDepth.beginFrame(main, taauFrame || temporalFrame, temporalFrame, config)
         EntityMotion.beginFrame(
@@ -175,7 +178,7 @@ object WorldScaler {
         val handMask = IrisCompat.handMask()
         val ownReactive = OpaqueDepth.finish()
         val reactive = IrisCompat.reactiveMask() ?: ownReactive
-        //? if >=1.21.11 {
+        //? if >=1.21.11 || <1.21 {
         if (temporalFrame) {
             temporalFrame = false
             val scaledTarget = target ?: return
@@ -183,6 +186,9 @@ object WorldScaler {
             renderObjectMotion(scaledTarget, colorReactive = true)
             if (TemporalUpscaler.evaluate(scaledTarget, main, handMask, reactive, objectMotion)) {
                 CompareView.afterUpscale(scaledTarget, main)
+                //? if <1.21 {
+                /*main.bindWrite(true)
+                *///?}
                 FrameGpuTimer.end()
                 return
             }

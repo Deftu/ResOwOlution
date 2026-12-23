@@ -26,5 +26,6 @@ class StatusFacts(
     val maxScale: Int,
     val targetFps: Int,
     val vulkanSupported: Boolean = true,
+    val polydiumVulkan: Boolean = true,
     val dlssAddonInstalled: Boolean = true,
 )

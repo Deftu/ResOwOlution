@@ -22,6 +22,12 @@ object TemporalFrame {
     val jitterPixels: JitterOffset
         get() = if (jitterEnabled && phase >= 0) pixelOffsets[phase] else NO_JITTER
 
+    val jitterNdcX: Float
+        get() = TaauMath.jitterNdc(jitterPixels.x, renderWidth)
+
+    val jitterNdcY: Float
+        get() = TaauMath.jitterNdc(jitterPixels.y, renderHeight)
+
     val viewProj = FloatArray(16)
     val prevViewProj = FloatArray(16)
 

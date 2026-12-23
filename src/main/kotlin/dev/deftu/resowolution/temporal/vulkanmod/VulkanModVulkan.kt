@@ -5,6 +5,7 @@ package dev.deftu.resowolution.temporal.vulkanmod
 import com.mojang.blaze3d.textures.GpuTexture
 import com.mojang.blaze3d.textures.GpuTextureView
 import dev.deftu.resowolution.temporal.CommandRecorder
+import dev.deftu.resowolution.temporal.InstanceExtensions
 import dev.deftu.resowolution.temporal.NativeBridge
 import dev.deftu.resowolution.temporal.TemporalRuntime
 import dev.deftu.resowolution.temporal.VulkanBackendKind
@@ -22,7 +23,6 @@ import org.lwjgl.system.MemoryUtil
 import org.lwjgl.vulkan.VK
 import org.lwjgl.vulkan.VK10
 import org.lwjgl.vulkan.VkCommandBuffer
-import org.lwjgl.vulkan.VkExtensionProperties
 import org.lwjgl.vulkan.VkImageCopy
 import java.nio.ByteBuffer
 import net.vulkanmod.vulkan.texture.VulkanImage as VulkanModImage
@@ -139,14 +139,8 @@ object VulkanModVulkan : VulkanBackend {
     fun withUpscalerInstanceExtensions(original: PointerBuffer?): PointerBuffer? {
         if (TemporalRuntime.enabledProviderMask() == 0) return original
 
-        val names = LinkedHashSet<String>()
-        if (original != null) {
-            for (index in original.position() until original.limit()) {
-                names.add(original.getStringUTF8(index))
-            }
-        }
-
-        if (!VulkanUpscalerPatch.enableInstanceExtensions(availableInstanceExtensions(), names)) return original
+        val names = InstanceExtensions.names(original)
+        if (!VulkanUpscalerPatch.enableInstanceExtensions(InstanceExtensions.available(), names)) return original
 
         instanceExtensions?.let(MemoryUtil::memFree)
         instanceExtensionNames.forEach(MemoryUtil::memFree)
@@ -220,16 +214,6 @@ object VulkanModVulkan : VulkanBackend {
 
     private fun restorable(layout: Int): Int =
         if (layout == LAYOUT_UNDEFINED || layout == LAYOUT_GENERAL) LAYOUT_SHADER_READ_ONLY else layout
-
-    private fun availableInstanceExtensions(): Set<String> {
-        MemoryStack.stackPush().use { stack ->
-            val count = stack.mallocInt(1)
-            if (VK10.vkEnumerateInstanceExtensionProperties(null as String?, count, null) != VK10.VK_SUCCESS) return emptySet()
-            val properties = VkExtensionProperties.malloc(count.get(0), stack)
-            if (VK10.vkEnumerateInstanceExtensionProperties(null as String?, count, properties) != VK10.VK_SUCCESS) return emptySet()
-            return properties.map { it.extensionNameString() }.toSet()
-        }
-    }
 
     private fun getInstanceProcAddr(): Long = VK.getFunctionProvider().getFunctionAddress("vkGetInstanceProcAddr")
 }

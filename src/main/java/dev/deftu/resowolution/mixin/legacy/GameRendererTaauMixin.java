@@ -1,7 +1,7 @@
 package dev.deftu.resowolution.mixin.legacy;
 
 //? if <1.21 {
-/*import dev.deftu.resowolution.render.TaauUpscaler;
+/*import dev.deftu.resowolution.render.LegacyCamera;
 import dev.deftu.resowolution.render.WorldScaler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -26,12 +26,12 @@ public class GameRendererTaauMixin {
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/util/glu/Project;gluPerspective(FFFF)V", remap = false)
     )
     private void resowolution$jitterProjection(CallbackInfo ci) {
-        TaauUpscaler.applyJitter();
+        LegacyCamera.applyJitter();
     }
 
     @Inject(method = "render(IFJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setup(Lnet/minecraft/world/entity/player/Player;Z)V"))
     private void resowolution$captureCamera(int anaglyphRenderPass, float tickDelta, long renderTimeLimit, CallbackInfo ci) {
-        TaauUpscaler.captureCamera(tickDelta, renderDistance * Mth.SQRT_TWO);
+        LegacyCamera.capture(tickDelta, renderDistance * Mth.SQRT_TWO);
     }
 
     @Inject(method = "render(IFJ)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;clear(I)V", ordinal = 1))

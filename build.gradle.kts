@@ -13,6 +13,9 @@ polyfrost {
     }
     modJson {
         property("polycompose_version", prop("deps.polycompose"))
+        onlyOn("ornithe") {
+            entrypoint("polydium-vulkan", "dev.deftu.resowolution.temporal.polydium.PolydiumLegacyHooks", adapter = "kotlin")
+        }
         optionalMixins(
             "resowolution.iris.mixins.json",
             "resowolution.cera.mixins.json",
@@ -53,6 +56,7 @@ dependencies {
     prop("iris")?.let { modCompileOnly("maven.modrinth:iris:$it") { isTransitive = false } }
     prop("polydium")?.let { modCompileOnly("org.polyfrost:polydium:$it") { isTransitive = false } }
     prop("vulkanmod")?.let { modCompileOnly("maven.modrinth:vulkanmod:$it") { isTransitive = false } }
+    prop("polydium_legacy")?.let { compileOnly("org.polyfrost:polydium:$it") { isTransitive = false } }
     prop("lwjgl_vulkan")?.let { compileOnly("org.lwjgl:lwjgl-vulkan:$it") }
     compileOnly("dev.deftu:minebench-api:${prop("minebench_api")}")
 }

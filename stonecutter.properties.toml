@@ -6,6 +6,7 @@ mod.description = "Render the world below or above your screen resolution and sc
 
 publish.modrinth = "BBvmW7S6"
 publish.curseforge = "1877390"
+publish.github = "Deftu/ResOwOlution"
 
 deps.minebench_api = "0.1.0"
 deps.polycompose = "3.2.1"
